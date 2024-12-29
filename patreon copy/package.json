@@ -1,0 +1,23 @@
+{
+  "name": "patreon-copy",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/app.ts",
+  "scripts": {
+    "test": "vitest"
+  },
+  "author": "xmichen1",
+  "license": "ISC",
+  "dependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^20.17.10",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "cors": "^2.8.5",
+    "express": "^5.0.1",
+    "mongoose": "^8.9.2",
+    "supertest": "^7.0.0",
+    "vite-node": "^2.1.8",
+    "vitest": "^2.1.8"
+  }
+}
