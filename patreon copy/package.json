@@ -4,7 +4,8 @@
   "description": "",
   "main": "src/app.ts",
   "scripts": {
-    "test": "vitest"
+    "start": "vite-node src/app.ts",
+    "test": "vitest --no-file-parallelism"
   },
   "author": "xmichen1",
   "license": "ISC",
