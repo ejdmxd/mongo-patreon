@@ -16,7 +16,4 @@ export const Community = mongoose.model('Community', new mongoose.Schema({
             updatedAt: { type: Date, default: Date.now },
         },
     ],
-    subscriptions: [
-        { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription' }
-    ],
 }));

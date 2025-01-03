@@ -1,6 +1,6 @@
 import {Subscription, SubscriptionStatus} from "../persistence/models/subscription.model";
 import {SubscriptionDto} from "../api/controllers/subscription/subscription.dto";
-import {Schema} from "mongoose";
+import {Community} from "../persistence/models/community.model";
 
 export const subscriptionService = {
     async getById(id: string) {
@@ -22,21 +22,24 @@ export const subscriptionService = {
         const newSubscription = new Subscription(subscriptionBase);
         await newSubscription.save();
 
-        user.subscriptions.push(newSubscription._id);
-        await user.save();
-
-        community.subscriptions.push(newSubscription._id);
-        await community.save();
-
         return newSubscription
     },
 
-    async getCommunitySubscriptions(community: any) {
-        const subscriptions = await Subscription.find({
-            community: community._id,
-            status: SubscriptionStatus.active,
-            expiresAt: { $gt: new Date() },
-        }).populate('user');
-        return subscriptions;
+    async getUserSubscriptions(userId) {
+        return Subscription.find({
+            user: userId,
+            status: 'active',
+        }).populate('community', 'name description');
+    },
+
+    async getCommunitySubscriptions(communityId) {
+        return Subscription.find({
+            community: communityId,
+            status: 'active',
+        }).populate('user', 'username email');
+    },
+
+    async getAll() {
+        return Subscription.find();
     },
 }

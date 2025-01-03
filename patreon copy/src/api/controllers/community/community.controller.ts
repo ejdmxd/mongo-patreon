@@ -5,6 +5,7 @@ import {Request, Response} from 'express';
 import {CommunityDto} from "./community.dto";
 import {Community} from "../../../persistence/models/community.model";
 import {subscriptionService} from "../../../business/subscription.service";
+import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
 
 export class CommunityController {
     async getAll(req: Request, res: Response) {
@@ -57,19 +58,38 @@ export class CommunityController {
     }
 
     async getActiveUsers(req: Request, res: Response) {
-        const { communityId } = req.params;
+        const { id } = await validateParams(req, IdParam);
 
-        const community = await Community.findById(communityId);
-        if (!community) {
-            return res.status(404).send({ message: 'Community not found' });
+        console.log('Received community ID:', id); // Log the ID
+
+        try {
+            const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
+            console.log('Fetched subscriptions:', subscriptions);
+
+            const activeUsers = subscriptions.map((sub) => sub.user);
+            console.log('Mapped active users:', activeUsers);
+
+            res.status(200).json(activeUsers);
+        } catch (error) {
+            console.error('Error in getActiveUsers:', error);
+            res.status(500).json({ message: 'An error occurred', error: error.message });
         }
-
-        const activeSubscriptions = await subscriptionService.getCommunitySubscriptions(community);
-
-        const activeUsers = activeSubscriptions.map(sub => sub.user);
-
-        res.status(200).send(activeUsers);
     }
 
+    async getCommunitySubscriptions(req, res) {
+        const { id } = await validateParams(req, IdParam);
+
+        console.log('Received community ID for subscriptions:', id);
+
+        try {
+            const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
+            console.log('Fetched community subscriptions:', subscriptions);
+
+            res.status(200).send(subscriptions);
+        } catch (error) {
+            console.error('Error in getCommunitySubscriptions:', error);
+            res.status(500).send({ message: 'Error fetching community subscriptions', error });
+        }
+    }
 
 }
