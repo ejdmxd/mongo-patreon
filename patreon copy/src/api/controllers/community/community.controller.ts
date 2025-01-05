@@ -7,6 +7,7 @@ import {Community} from "../../../persistence/models/community.model";
 import {subscriptionService} from "../../../business/subscription.service";
 import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
 import {ApiError} from "../../../types/api.error";
+import {userService} from "../../../business/user.service";
 
 export class CommunityController {
     async getAll(req: Request, res: Response) {
@@ -27,6 +28,12 @@ export class CommunityController {
 
     async create(req: Request, res: Response) {
             const dto = await validateBody(req, CommunityDto);
+        for (const admin of dto.admins) {
+            const user = await userService.getById(admin);
+            if (!user) {
+                throw new ApiError('not found', `Admin with id ${admin} not found`, 409);
+            }
+        }
             const community = await communityService.create(dto);
             res.status(201).send(community);
     }
@@ -56,8 +63,13 @@ export class CommunityController {
     }
 
     async getActiveUsers(req: Request, res: Response) {
-        try {
+
             const { id } = await validateParams(req, IdParam);
+            const community = await Community.findById(id);
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404)
+            }
+        try {
             const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
             const activeUsers = subscriptions.map((sub) => sub.user);
             res.status(200).json(activeUsers);

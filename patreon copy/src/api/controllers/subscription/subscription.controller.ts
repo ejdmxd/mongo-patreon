@@ -10,13 +10,10 @@ import {ApiError} from "../../../types/api.error";
 
 export class SubscriptionController {
     async create(req: Request, res: Response) {
-        const { id: userId } = await validateParams(req, IdParam);
-        const { id: communityId } = await validateParams(req, IdParam);
-
         const dto: SubscriptionDto = await validateBody(req, SubscriptionDto);
 
-        const user = await User.findById(userId);
-        const community = await Community.findById(communityId);
+        const user = await User.findById(dto.userId);
+        const community = await Community.findById(dto.communityId);
 
         if (!user) {
             throw new ApiError('not found', 'User not found', 404)

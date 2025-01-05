@@ -1,20 +1,40 @@
 import {Community} from "../../src/persistence/models/community.model";
 import {beforeEach, describe, expect, it} from "vitest";
 import request from "../request";
+import {User} from "../../src/persistence/models/user.model";
 
 
 describe('Community API', () => {
     beforeEach(async () => {
+        const testUser = await User.create({
+            username: 'Test User',
+            email: 'test@test.cz',
+            password: 'zdravim',
+        });
         await new Community({
             name: 'Test Community',
             description: 'This is a test community.',
-            admins: ['123456789012345678901234'],
+            admins: [testUser._id],
             price: 50,
         }).save();
     });
 
     describe('POST /communities', () => {
         it('returns 201 for valid data', async () => {
+            const admin = await User.findOne({ username: 'Test User' });
+            const res = await request
+                .post('/communities')
+                .send({
+                    name: 'New Community',
+                    description: 'Another test community',
+                    admins: [admin._id],
+                    price: 0,
+                });
+            expect(res.status).toBe(201);
+            expect(res.body.name).toBe('New Community');
+        })
+
+        it('returns 409 for nonexistent admin', async () => {
             const res = await request
                 .post('/communities')
                 .send({
@@ -23,8 +43,7 @@ describe('Community API', () => {
                     admins: ['123456789012345678901234'],
                     price: 0,
                 });
-            expect(res.status).toBe(201);
-            expect(res.body.name).toBe('New Community');
+            expect(res.status).toBe(409);
         });
 
         it('returns 400 for missing required fields', async () => {
@@ -86,14 +105,14 @@ describe('Community API', () => {
 
     describe('GET /communities/:id/active-users', () => {
         it('returns 200 with a list of active users for a valid community', async () => {
-            const communityId = 'validCommunityId';
-            const res = await request.get(`/communities/${communityId}/active-users`);
+            const community = await Community.findOne({ name: 'Test Community' });
+            const res = await request.get(`/communities/users/${community._id}`);
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
         });
 
         it('returns 404 if the community does not exist', async () => {
-            const res = await request.get('/communities/000000000000000000000000/active-users');
+            const res = await request.get('/communities/users/000000000000000000000000');
             expect(res.status).toBe(404);
         });
     });

@@ -1,0 +1,47 @@
+### 1. Vytvoření komunity
+POST http://localhost:3000/communities
+Content-Type: application/json
+
+{
+  "name": "Tech Enthusiasts",
+  "description": "A community for tech lovers to share ideas and resources."
+}
+
+### 2. Vytvoření uživatele
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "username": "john_doe",
+  "email": "john.doe@example.com",
+  "password": "securepassword123"
+}
+
+### 3. Přidání uživatele do komunity
+POST http://localhost:3000/communities/{communityId}/users
+Content-Type: application/json
+
+{
+  "userId": "b00000000000000000000001"
+}
+
+### 4. Vytvoření předplatného pro uživatele
+POST http://localhost:3000/subscriptions
+Content-Type: application/json
+
+{
+  "userId": "b00000000000000000000001",
+  "communityId": "a00000000000000000000001",
+  "plan": "Premium",
+  "startDate": "2025-01-01",
+  "endDate": "2025-12-31"
+}
+
+### 5. Propojení více uživatelů s komunitou
+POST http://localhost:3000/communities/{communityId}/users
+Content-Type: application/json
+
+{
+  "userId": "c00000000000000000000002"
+}
+

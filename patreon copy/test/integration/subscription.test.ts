@@ -12,19 +12,18 @@ describe('Subscription API', () => {
                 password: 'zdravim',
             });
 
-
             const testCommunity = await Community.create({
                 name: 'Test Community',
                 description: 'This is a test community.',
-                admins: ['123456789012345678901234'],
+                admins: [testUser._id],
                 price: 50,
             });
 
             const res = await request
                 .post('/subscriptions')
                 .send({
-                    userId: testUser._id.toString(),
-                    communityId: testCommunity._id.toString(),
+                    userId: testUser._id,
+                    communityId: testCommunity._id,
                     startedAt: new Date().toISOString(),
                     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), // +7 days
                 });
@@ -33,11 +32,25 @@ describe('Subscription API', () => {
         });
 
         it('returns 404 if the user does not exist', async () => {
+
+            const testUser = await User.create({
+                username: 'Test User',
+                email: 'test@test.cz',
+                password: 'zdravim',
+            });
+
+            const testCommunity = await Community.create({
+                name: 'Test Community',
+                description: 'This is a test community.',
+                admins: [testUser._id],
+                price: 50,
+            });
+
             const res = await request
                 .post('/subscriptions')
                 .send({
                     userId: '000000000000000000000000',
-                    communityId: 'validCommunityId',
+                    communityId: testCommunity._id,
                     startedAt: new Date().toISOString(),
                     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
                 });
@@ -45,10 +58,15 @@ describe('Subscription API', () => {
         });
 
         it('returns 404 if the community does not exist', async () => {
+            const testUser = await User.create({
+                username: 'Test User',
+                email: 'test@test.cz',
+                password: 'zdravim',
+            });
             const res = await request
                 .post('/subscriptions')
                 .send({
-                    userId: 'validUserId',
+                    userId: testUser._id,
                     communityId: '000000000000000000000000',
                     startedAt: new Date().toISOString(),
                     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
