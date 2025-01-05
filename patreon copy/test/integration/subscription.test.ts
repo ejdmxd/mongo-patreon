@@ -1,24 +1,29 @@
-import {beforeEach, describe, expect, it} from "vitest";
+import {beforeEach, beforeAll, describe, expect, it} from "vitest";
 import request from "../request";
 import {Community} from "../../src/persistence/models/community.model";
 import {User} from "../../src/persistence/models/user.model";
 
 describe('Subscription API', () => {
+    let testUser: any;
+    let testCommunity: any;
+
+    beforeEach(async () => {
+        testUser = await User.create({
+            username: 'Test User',
+            email: 'test@test.cz',
+            password: 'zdravim',
+        });
+
+        testCommunity = await Community.create({
+            name: 'Test Community',
+            description: 'This is a test community.',
+            admins: [testUser._id],
+            price: 50,
+        });
+    });
+
     describe('POST /subscriptions', () => {
         it('returns 201 for valid data', async () => {
-            const testUser = await User.create({
-                username: 'Test User',
-                email: 'test@test.cz',
-                password: 'zdravim',
-            });
-
-            const testCommunity = await Community.create({
-                name: 'Test Community',
-                description: 'This is a test community.',
-                admins: [testUser._id],
-                price: 50,
-            });
-
             const res = await request
                 .post('/subscriptions')
                 .send({
@@ -32,20 +37,6 @@ describe('Subscription API', () => {
         });
 
         it('returns 404 if the user does not exist', async () => {
-
-            const testUser = await User.create({
-                username: 'Test User',
-                email: 'test@test.cz',
-                password: 'zdravim',
-            });
-
-            const testCommunity = await Community.create({
-                name: 'Test Community',
-                description: 'This is a test community.',
-                admins: [testUser._id],
-                price: 50,
-            });
-
             const res = await request
                 .post('/subscriptions')
                 .send({
@@ -58,11 +49,6 @@ describe('Subscription API', () => {
         });
 
         it('returns 404 if the community does not exist', async () => {
-            const testUser = await User.create({
-                username: 'Test User',
-                email: 'test@test.cz',
-                password: 'zdravim',
-            });
             const res = await request
                 .post('/subscriptions')
                 .send({

@@ -5,29 +5,32 @@ import {User} from "../../src/persistence/models/user.model";
 
 
 describe('Community API', () => {
+    let testUser: any;
+    let testCommunity: any;
+
     beforeEach(async () => {
-        const testUser = await User.create({
+        testUser = await User.create({
             username: 'Test User',
             email: 'test@test.cz',
             password: 'zdravim',
         });
-        await new Community({
+
+        testCommunity = await Community.create({
             name: 'Test Community',
             description: 'This is a test community.',
             admins: [testUser._id],
             price: 50,
-        }).save();
+        });
     });
 
     describe('POST /communities', () => {
         it('returns 201 for valid data', async () => {
-            const admin = await User.findOne({ username: 'Test User' });
             const res = await request
                 .post('/communities')
                 .send({
                     name: 'New Community',
                     description: 'Another test community',
-                    admins: [admin._id],
+                    admins: [testUser._id],
                     price: 0,
                 });
             expect(res.status).toBe(201);
@@ -58,9 +61,8 @@ describe('Community API', () => {
 
     describe('PUT /communities/:id', () => {
         it('returns 200 for valid update', async () => {
-            const community = await Community.findOne({ name: 'Test Community' });
             const res = await request
-                .put(`/communities/${community._id}`)
+                .put(`/communities/${testCommunity._id}`)
                 .send({
                     name: 'Updated Community Name',
                     description: 'Another test community',
@@ -83,8 +85,7 @@ describe('Community API', () => {
 
     describe('DELETE /communities/:id', () => {
         it('returns 200 for successful delete', async () => {
-            const community = await Community.findOne({ name: 'Test Community' });
-            const res = await request.delete(`/communities/${community._id}`);
+            const res = await request.delete(`/communities/${testCommunity._id}`);
             expect(res.status).toBe(204);
         });
 
@@ -105,8 +106,7 @@ describe('Community API', () => {
 
     describe('GET /communities/:id/active-users', () => {
         it('returns 200 with a list of active users for a valid community', async () => {
-            const community = await Community.findOne({ name: 'Test Community' });
-            const res = await request.get(`/communities/users/${community._id}`);
+            const res = await request.get(`/communities/users/${testCommunity._id}`);
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
         });
