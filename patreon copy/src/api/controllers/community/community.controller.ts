@@ -6,6 +6,7 @@ import {CommunityDto} from "./community.dto";
 import {Community} from "../../../persistence/models/community.model";
 import {subscriptionService} from "../../../business/subscription.service";
 import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
+import {ApiError} from "../../../types/api.error";
 
 export class CommunityController {
     async getAll(req: Request, res: Response) {
@@ -18,17 +19,16 @@ export class CommunityController {
         const community = await communityService.getById(id);
 
         if (!community) {
-            res.status(404).send({ message: "Community not found" });
-            return;
+            throw new ApiError('not found', 'Community not found', 404)
         }
 
         res.status(200).send(community);
     }
 
     async create(req: Request, res: Response) {
-        const dto = await validateBody(req, CommunityDto);
-        const community = await communityService.create(dto);
-        res.status(201).send(community);
+            const dto = await validateBody(req, CommunityDto);
+            const community = await communityService.create(dto);
+            res.status(201).send(community);
     }
 
     async update(req: Request, res: Response) {
@@ -38,8 +38,7 @@ export class CommunityController {
         const updatedCommunity = await communityService.update(id, dto);
 
         if (!updatedCommunity) {
-            res.status(404).send({ message: "Community not found" });
-            return;
+            throw new ApiError('not found', 'Community not found', 404)
         }
 
         res.status(202).send(updatedCommunity);
@@ -50,46 +49,40 @@ export class CommunityController {
         const success = await communityService.delete(id);
 
         if (!success) {
-            res.status(404).send({ message: "Community not found" });
-            return;
+            throw new ApiError('not found', 'Community not found', 404)
         }
 
         res.status(204).send();
     }
 
     async getActiveUsers(req: Request, res: Response) {
-        const { id } = await validateParams(req, IdParam);
-
-        console.log('Received community ID:', id); // Log the ID
-
         try {
+            const { id } = await validateParams(req, IdParam);
             const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
-            console.log('Fetched subscriptions:', subscriptions);
-
             const activeUsers = subscriptions.map((sub) => sub.user);
-            console.log('Mapped active users:', activeUsers);
-
             res.status(200).json(activeUsers);
         } catch (error) {
-            console.error('Error in getActiveUsers:', error);
-            res.status(500).json({ message: 'An error occurred', error: error.message });
+            console.error('Error fetching active users:', error);
+            res.status(500).json({ message: 'Error fetching active users', error: error.message });
         }
     }
 
     async getCommunitySubscriptions(req, res) {
-        const { id } = await validateParams(req, IdParam);
 
-        console.log('Received community ID for subscriptions:', id);
+            const { id } = await validateParams(req, IdParam);
+
+            const community = await Community.findById(id);
+
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404)
+            }
 
         try {
             const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
-            console.log('Fetched community subscriptions:', subscriptions);
-
             res.status(200).send(subscriptions);
         } catch (error) {
-            console.error('Error in getCommunitySubscriptions:', error);
-            res.status(500).send({ message: 'Error fetching community subscriptions', error });
+            console.error('Error fetching community subscriptions:', error);
+            res.status(500).send({ message: 'Error fetching community subscriptions', error: error.message });
         }
     }
-
 }

@@ -11,9 +11,16 @@ export const communityService = {
     },
 
     async create(data: CommunityDto) {
-        const community = new Community(data);
-        await community.save();
-        return community;
+        try {
+            const community = new Community(data);
+            await community.save();
+            return community;
+        } catch (error: any) {
+            if (error.code === 11000) {
+                throw new Error("Community name must be unique");
+            }
+            throw error;
+        }
     },
 
     async update(id: string, data: CommunityDto) {

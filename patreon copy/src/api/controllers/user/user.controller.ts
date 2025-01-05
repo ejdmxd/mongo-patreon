@@ -1,8 +1,12 @@
 import {validateBody, validateParams, validateQuery} from "../../../middleware/validation.middleware";
 import {Request, Response} from 'express';
 import {userService} from "../../../business/user.service";
-import {SearchQuery} from "../../../types/base.dto";
+import {IdParam, SearchQuery} from "../../../types/base.dto";
 import {subscriptionService} from "../../../business/subscription.service";
+import {UserDto} from "./user.dto";
+import {User} from "../../../persistence/models/user.model";
+import {ApiError} from "../../../types/api.error";
+import {log} from "node:util";
 
 export class UserController {
 
@@ -13,14 +17,26 @@ export class UserController {
     }
 
     async getUserSubscriptions(req, res) {
-        const { userId } = req.params;
+        const { id } = await validateParams(req, IdParam);
+
+        const user = await userService.getById(id);
+
+        if (!user) {
+            throw new ApiError('not found', 'User not found', 404)
+        }
 
         try {
-            const subscriptions = await subscriptionService.getUserSubscriptions(userId);
+            const subscriptions = await subscriptionService.getUserSubscriptions(id);
             res.status(200).send(subscriptions);
         } catch (error) {
             res.status(500).send({ message: 'Error fetching user subscriptions', error });
         }
     }
 
+    async create(req: Request, res: Response) {
+        const dto = await validateBody(req, UserDto);
+
+        const newUser = await userService.createUser(dto);
+        res.status(201).send(newUser);
+    }
 }

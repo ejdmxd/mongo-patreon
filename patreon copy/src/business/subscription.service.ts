@@ -1,6 +1,5 @@
 import {Subscription, SubscriptionStatus} from "../persistence/models/subscription.model";
 import {SubscriptionDto} from "../api/controllers/subscription/subscription.dto";
-import {Community} from "../persistence/models/community.model";
 
 export const subscriptionService = {
     async getById(id: string) {

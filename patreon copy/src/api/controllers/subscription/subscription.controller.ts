@@ -6,6 +6,7 @@ import {Request, Response} from 'express';
 import {subscriptionService} from "../../../business/subscription.service";
 import {IdParam} from "../../../types/base.dto";
 import {communityService} from "../../../business/community.service";
+import {ApiError} from "../../../types/api.error";
 
 export class SubscriptionController {
     async create(req: Request, res: Response) {
@@ -18,11 +19,11 @@ export class SubscriptionController {
         const community = await Community.findById(communityId);
 
         if (!user) {
-            return res.status(404).send({ message: 'User not found' });
+            throw new ApiError('not found', 'User not found', 404)
         }
 
         if (!community) {
-            return res.status(404).send({ message: 'Community not found' });
+            throw new ApiError('not found', 'Community not found', 404)
         }
 
         try {
@@ -33,27 +34,6 @@ export class SubscriptionController {
         }
     }
 
-    async getUserSubscriptions(req, res) {
-        const { userId } = req.params;
-
-        try {
-            const subscriptions = await subscriptionService.getUserSubscriptions(userId);
-            res.status(200).send(subscriptions);
-        } catch (error) {
-            res.status(500).send({ message: 'Error fetching user subscriptions', error });
-        }
-    }
-
-    async getCommunitySubscriptions(req, res) {
-        const { communityId } = req.params;
-
-        try {
-            const subscriptions = await subscriptionService.getCommunitySubscriptions(communityId);
-            res.status(200).send(subscriptions);
-        } catch (error) {
-            res.status(500).send({ message: 'Error fetching community subscriptions', error });
-        }
-    }
 
     async getAll(req, res){
         const subscription = await communityService.getAll();
