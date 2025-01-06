@@ -15,11 +15,16 @@
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
     "express": "^5.0.1",
     "mongoose": "^8.9.2",
     "reflect-metadata": "^0.2.2",
     "supertest": "^7.0.0",
     "vite-node": "^2.1.8",
     "vitest": "^2.1.8"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/node": "^22.7.4"
   }
 }

@@ -8,6 +8,35 @@ import {SubscriptionController} from "./controllers/subscription/subscription.co
 
 export const server = express()
 
+console.log('Allowed CORS for', process.env.CORS_ORIGIN)
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+console.log('TADY CORS')
+
+server.use(cors({
+    origin: '*',
+}))
+
 server.use(express.json());
 server.use(express.urlencoded({ extended: true }))
 
@@ -31,9 +60,5 @@ const subscriptionController = new SubscriptionController();
 server.get('/subscriptions', subscriptionController.getAll);
 server.post('/subscriptions', subscriptionController.create);
 
-
-server.use(cors({
-    origin: process.env.CORS_ORIGIN
-}))
 
 server.use(apiErrorHandler)

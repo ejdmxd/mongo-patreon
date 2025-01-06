@@ -3,7 +3,4 @@ export const Config = {
     mongo: {
         url: process.env.MONGO_URL
     },
-    printingService: {
-        url: process.env.TICKET_SERVICE_URL || 'localhost:50051',
-    },
 }
