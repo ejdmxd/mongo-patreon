@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - patreon-copy-mongo:/data/db
+    networks:
+      - mongo-net
+  patreon-copy:
+    build:
+      context: patreon-copy
+    ports:
+      - "5001:3000"
+    environment:
+      - MONGO_URL=mongodb://mongo:27017/patreon-copy
+      - CORS_ORIGIN=http://localhost:5002
+    networks:
+      - mongo-net
+  frontend:
+    build:
+      context: frontend
+      args:
+        VITE_BACKEND_URL: http://localhost:5001
+    ports:
+      - "5002:4173"
+volumes:
+  patreon-copy-mongo:
+
+networks:
+  mongo-net:
