@@ -1,4 +1,4 @@
-import { reactive, ref, onMounted } from 'vue';
+import { reactive, ref, } from 'vue';
 import axios from 'axios';
 import * as client from 'openid-client';
 import {jwtDecode} from "jwt-decode";
@@ -36,18 +36,19 @@ export function useAuth() {
      * from the authorization server back to your application.
      */
     localStorage.setItem('code_verifier', client.randomPKCECodeVerifier())
-    codeChallenge = await client.calculatePKCECodeChallenge(localStorage.getItem('code_verifier')!)
+    codeChallenge = await client.calculatePKCECodeChallenge(<string>localStorage.getItem('code_verifier'))
 
-    let parameters: Record<string, string> = {
+    const parameters: Record<string, string> = {
       redirect_uri: config.keycloak.redirectUri,
       code_challenge: codeChallenge,
       code_challenge_method: 'S256',
     }
 
     localStorage.setItem('state', client.randomState())
-    parameters.state = localStorage.getItem('state')!
+    parameters.state = localStorage.getItem('state') || "";
 
-    let redirectTo: URL = client.buildAuthorizationUrl(authConfig, parameters)
+
+    const redirectTo: URL = client.buildAuthorizationUrl(authConfig, parameters)
     window.location.href = redirectTo.href; // Redirect to Keycloak login page
   };
 
@@ -55,12 +56,12 @@ export function useAuth() {
    * Handle the callback after login
    */
   const handleCallback = async (callbackUrl: string) => {
-    let tokens: client.TokenEndpointResponse = await client.authorizationCodeGrant(
+    const tokens: client.TokenEndpointResponse = await client.authorizationCodeGrant(
       authConfig,
       new URL(callbackUrl),
       {
-        pkceCodeVerifier: localStorage.getItem('code_verifier')!,
-        expectedState: localStorage.getItem('state')!,
+        pkceCodeVerifier: localStorage.getItem('code_verifier') || "",
+        expectedState: localStorage.getItem('state') || "",
       },
     )
 
@@ -91,13 +92,6 @@ export function useAuth() {
   const getUsername = () => {
     return state.user?.['preferred_username']
   };
-
-  /*
-  const getUserRoles = () => {
-    return state.user?.['resource_access']?.[config.keycloak.clientId]?.role ?? []
-  }
-  */
-
   return {
     state,
     error,
