@@ -1,7 +1,7 @@
 import {Config} from "../../config";
 
-const jwt = require('jsonwebtoken');
-const jwksClient = require('jwks-rsa');
+import jwt from 'jsonwebtoken';
+import jwksClient from 'jwks-rsa';
 
 
 const client = jwksClient({
@@ -40,7 +40,7 @@ export const oAuthModel = {
     async getAccessToken(accessToken: string) {
         const options = {
             algorithms: ['RS256'], // Keycloak uses RS256
-            issuer: `${Config.keycloak.baseUrl}/realms/${Config.keycloak.realm}`, // Ensure token is issued by this realm
+            issuer: `${Config.keycloak.issuerUrl}/realms/${Config.keycloak.realm}`, // Ensure token is issued by this realm
         }
         const decodedToken = await jwtVerify(accessToken, getKey, options);
         return {
@@ -93,27 +93,4 @@ export function hasAnyRole(...roles: Array<string>) {
 
         next();
     };
-}
-
-
-export async function keycloakMiddleware(req, res, next) {
-    const authHeader = req.headers.authorization;
-    if (!authHeader) {
-        return res.status(401).send({ message: 'Authorization header is missing' });
-    }
-
-    const token = authHeader.split(' ')[1];
-
-    try {
-        const decodedToken = jwt.decode(token);
-        if (!decodedToken || !decodedToken.email) {
-            return res.status(401).send({ message: 'Invalid token or email missing' });
-        }
-
-        req.userEmail = decodedToken.email;
-
-        next();
-    } catch (error) {
-        return res.status(401).send({ message: 'Failed to decode token', error });
-    }
 }

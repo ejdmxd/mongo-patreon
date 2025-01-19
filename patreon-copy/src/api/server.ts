@@ -5,7 +5,7 @@ import {UserController} from "./controllers/user/user.controller";
 import {CommunityController} from "./controllers/community/community.controller";
 import {apiErrorHandler} from "../middleware/error.middleware";
 import {SubscriptionController} from "./controllers/subscription/subscription.controller";
-import {oAuthModel} from "../middleware/auth.middleware";
+import {hasAnyRole, oAuthModel} from "../middleware/auth.middleware";
 const ExpresOAuthServer = require('@node-oauth/express-oauth-server');
 
 export const server = express()
@@ -26,10 +26,24 @@ const userController = new UserController()
 server.get('/users/search', userController.search)
 server.get('/users/:id/subscriptions', userController.getUserSubscriptions);
 server.post('/users', userController.create)
-server.post('/users/login-keycloak', userController.loginWithKeycloak);
+
+server.get('/me', [auth.authenticate()], (req, res) => {
+    const user = res.locals.oauth?.token?.user;
+    if (!user) {
+        return res.status(401).json({ error: 'Unauthorized' });
+    }
+
+    res.status(200).json({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        name: user.name,
+        roles: user.roles,
+    });
+});
 
 const communityController = new CommunityController();
-server.get('/communities', communityController.getAll);
+server.get('/communities',  [auth.authenticate(), hasAnyRole('ADMIN')], communityController.getAll);
 server.get('/communities/:id', communityController.getById);
 server.post('/communities', communityController.create);
 server.put('/communities/:id', communityController.update);

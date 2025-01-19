@@ -40,18 +40,5 @@ export class UserController {
         res.status(201).send(newUser);
     }
 
-    async loginWithKeycloak(req: Request, res: Response) {
-        const { email } = req.body; // Email získáme z Keycloak tokenu
-
-        try {
-            const user = await userService.findByEmail(email);
-            if (!user) {
-                return res.status(404).send({ message: 'User not found' });
-            }
-            res.status(200).send(user);
-        } catch (error) {
-            res.status(500).send({ message: 'Error logging in with Keycloak', error });
-        }
-    }
 
 }
