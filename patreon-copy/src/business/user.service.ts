@@ -18,4 +18,9 @@ export const userService = {
         });
         return user.save();
     },
+
+    async findByEmail(email: string) {
+        return User.findOne({ email });
+    }
+
 }

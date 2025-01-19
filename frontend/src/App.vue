@@ -1,23 +1,47 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
+import {useAuth} from "@/composables/useAuth";
+import {onMounted, ref} from "vue";
+
+
+
+let loading = ref(true)
+
+const auth = useAuth()
+
+
+
+onMounted(async () => {
+  await auth.init()
+  loading.value = false
+})
+
+
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
+  <div v-if="loading">Loading...</div>
+  <div v-else>
+    <header>
+      <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+      <div class="wrapper">
+        <HelloWorld msg="You did it!" />
 
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
-  </header>
+        <p v-if="auth.state.authenticated">Welcome, {{ auth.getUsername() }}!</p>
+        <button v-else @click="auth.login()">Log in</button>
 
-  <RouterView />
+        <nav>
+          <button @click="auth.login()" >Log in</button>
+          <RouterLink to="/">Home</RouterLink>
+          <RouterLink to="/about">About</RouterLink>
+        </nav>
+      </div>
+    </header>
+
+    <RouterView />
+  </div>
 </template>
 
 <style scoped>

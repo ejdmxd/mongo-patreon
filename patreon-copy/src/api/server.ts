@@ -5,37 +5,17 @@ import {UserController} from "./controllers/user/user.controller";
 import {CommunityController} from "./controllers/community/community.controller";
 import {apiErrorHandler} from "../middleware/error.middleware";
 import {SubscriptionController} from "./controllers/subscription/subscription.controller";
+import {oAuthModel} from "../middleware/auth.middleware";
+const ExpresOAuthServer = require('@node-oauth/express-oauth-server');
 
 export const server = express()
 
 console.log('Allowed CORS for', process.env.CORS_ORIGIN)
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-console.log('TADY CORS')
-
 server.use(cors({
-    origin: '*',
+    origin: process.env.CORS_ORIGIN,
 }))
+
+const auth = new ExpresOAuthServer({ model: oAuthModel });
 
 server.use(express.json());
 server.use(express.urlencoded({ extended: true }))
@@ -46,6 +26,7 @@ const userController = new UserController()
 server.get('/users/search', userController.search)
 server.get('/users/:id/subscriptions', userController.getUserSubscriptions);
 server.post('/users', userController.create)
+server.post('/users/login-keycloak', userController.loginWithKeycloak);
 
 const communityController = new CommunityController();
 server.get('/communities', communityController.getAll);

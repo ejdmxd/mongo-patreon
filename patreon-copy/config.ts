@@ -3,4 +3,9 @@ export const Config = {
     mongo: {
         url: process.env.MONGO_URL
     },
+    keycloak: {
+        baseUrl: process.env.KEYCLOAK_BASE_URL,
+        realm: process.env.KEYCLOAK_REALM,
+        clientId: process.env.KEYCLOAK_CLIENT_ID,
+    }
 }
