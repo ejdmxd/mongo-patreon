@@ -27,16 +27,29 @@ export class CommunityController {
     }
 
     async create(req: Request, res: Response) {
-            const dto = await validateBody(req, CommunityDto);
+        console.log("Request Body:", req.body);
+        const dto = await validateBody(req, CommunityDto);
+
+        if (dto.email) {
+            const user = await userService.getByEmail(dto.email);
+            if (!user) {
+                throw new ApiError('not found', `User with email ${dto.email} not found`, 404);
+            }
+            dto.admins = [user._id];
+        }
+
         for (const admin of dto.admins) {
-            const user = await userService.getById(admin);
+            const user = await userService.getById(admin.toString());
             if (!user) {
                 throw new ApiError('not found', `Admin with id ${admin} not found`, 409);
             }
         }
-            const community = await communityService.create(dto);
-            res.status(201).send(community);
+
+        const community = await communityService.create(dto);
+        res.status(201).send(community);
     }
+
+
 
     async update(req: Request, res: Response) {
         const { id } = await validateParams(req, IdParam);

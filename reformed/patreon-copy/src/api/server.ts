@@ -32,6 +32,7 @@ server.get('/', homepageController.homepage)
 // Users
 const userController = new UserController()
 server.get('/users/search', userController.search)
+server.get('/users', userController.getAll)
 server.get('/users/me/reservations', [auth.authenticate()], userController.getUserReservations)
 
 // Aircrafts
@@ -48,9 +49,9 @@ server.post('/flights/:id/reservations', flightsController.createReservation)
 
 
 const communityController = new CommunityController();
-server.get('/communities',  [auth.authenticate(), hasAnyRole('ADMIN')], communityController.getAll);
+server.get('/communities', communityController.getAll);
 server.get('/communities/:id', communityController.getById);
-server.post('/communities', communityController.create);
+server.post('/communities', [auth.authenticate()], communityController.create);
 server.put('/communities/:id', communityController.update);
 server.delete('/communities/:id', communityController.delete);
 server.get('/communities/users/:id', communityController.getActiveUsers);

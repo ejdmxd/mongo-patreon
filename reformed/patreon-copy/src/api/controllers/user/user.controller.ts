@@ -6,12 +6,18 @@ import {userService} from "../../../business/user.service";
 import {ApiError} from "../../../types/api.error";
 import {subscriptionService} from "../../../business/subscription.service";
 import {UserDto} from "./user.dto";
+import {aircraftService} from "../../../business/aircraft.service";
 
 export class UserController {
 
     async search(req: Request, res: Response) {
         const {query} = await validateQuery(req, SearchQuery)
         const users = await userService.searchByName(query)
+        res.status(200).send(users)
+    }
+
+    async getAll(req: Request, res: Response) {
+        const users = await userService.getAll()
         res.status(200).send(users)
     }
 

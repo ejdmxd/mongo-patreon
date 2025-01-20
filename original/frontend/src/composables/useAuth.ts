@@ -35,38 +35,15 @@ export function useAuth() {
      * end-user session such that it can be recovered as the user gets redirected
      * from the authorization server back to your application.
      */
-    localStorage.setItem('code_verifier', client.randomPKCECodeVerifier())
-    codeChallenge = await client.calculatePKCECodeChallenge(localStorage.getItem('code_verifier'))
 
-    let parameters: Record<string, string> = {
-      redirect_uri: config.keycloak.redirectUri,
-      code_challenge: codeChallenge,
-      code_challenge_method: 'S256',
-    }
 
-    localStorage.setItem('state', client.randomState())
-    parameters.state = localStorage.getItem('state')
-
-    let redirectTo: URL = client.buildAuthorizationUrl(authConfig, parameters)
-    window.location.href = redirectTo.href; // Redirect to Keycloak login page
   };
 
   /**
    * Handle the callback after login
    */
   const handleCallback = async (callbackUrl: string) => {
-    let tokens: client.TokenEndpointResponse = await client.authorizationCodeGrant(
-      authConfig,
-      new URL(callbackUrl),
-      {
-        pkceCodeVerifier: localStorage.getItem('code_verifier'),
-        expectedState: localStorage.getItem('state'),
-      },
-    )
 
-    state.authenticated = true;
-    state.accessToken = tokens.access_token;
-    state.user = jwtDecode(tokens.access_token);
   };
 
   /**

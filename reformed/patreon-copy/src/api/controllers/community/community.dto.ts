@@ -1,4 +1,5 @@
-import {IsArray, IsNotEmpty, IsNumber, IsOptional, Length, Min} from "class-validator";
+import {IsArray, IsEmail, IsNotEmpty, IsNumber, IsOptional, Length, Min} from "class-validator";
+import {ObjectId} from "mongodb";
 
 export class CommunityDto {
     @IsNotEmpty()
@@ -9,11 +10,14 @@ export class CommunityDto {
     @Length(0, 255)
     description?: string;
 
-    @IsNotEmpty()
     @IsArray()
-    admins: string[];
+    admins: ObjectId[];
 
     @IsOptional()
     @Min(0)
     price: number;
+
+    @IsNotEmpty()
+    @IsEmail()
+    email?: string;
 }
