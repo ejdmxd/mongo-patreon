@@ -8,6 +8,8 @@ import cors = require('cors');
 import {hasAnyRole, oAuthModel} from "../middleware/auth.middleware";
 import {SubscriptionController} from "./controllers/subscription/subscription.controller";
 import {CommunityController} from "./controllers/community/community.controller";
+import {Community} from "../persistence/models/community.model";
+import {Subscription, SubscriptionStatus} from "../persistence/models/subscription.model";
 const ExpresOAuthServer = require('@node-oauth/express-oauth-server');
 
 export const server = express()
@@ -60,7 +62,43 @@ server.get('/communities/subscriptions/:id', communityController.getCommunitySub
 
 const subscriptionController = new SubscriptionController();
 server.get('/subscriptions', subscriptionController.getAll);
-server.post('/subscriptions', subscriptionController.create);
+server.post('/check-access', async (req, res) => {
+    const { userId, communityId } = req.body;
+
+    const activeSubscription = await Subscription.findOne({
+        user: userId,
+        community: communityId,
+        status: SubscriptionStatus.active,
+    });
+
+    const community = await Community.findById(communityId);
+
+    const isAdmin = community?.admins.some((admin) => admin.equals(userId));
+
+    res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
+});
+server.post('/subscriptions', async (req, res) => {
+    const { userId, communityId, months } = req.body;
+
+    try {
+        const startDate = new Date();
+        const endDate = new Date();
+        endDate.setMonth(startDate.getMonth() + months);
+
+        const newSubscription = new Subscription({
+            user: userId,
+            community: communityId,
+            status: SubscriptionStatus.active,
+            startedAt: startDate,
+            expiresAt: endDate,
+        });
+
+        await newSubscription.save();
+        res.status(201).send(newSubscription);
+    } catch (error) {
+        res.status(500).send({ message: 'Error creating subscription', error });
+    }
+});
 
 // Middleware: Error handling
 server.use(apiErrorHandler)

@@ -35,7 +35,10 @@ onMounted(async () => {
           >
             Log in
           </button>
-          <p v-else class="welcome-message">Welcome, {{ auth.getEmail() }}!</p>
+          <div v-else>
+            <p class="welcome-message">Welcome, {{ auth.getEmail() }}!</p>
+            <button @click="auth.logout()" class="logout-button">Log out</button>
+          </div>
         </div>
       </nav>
     </header>
@@ -53,6 +56,23 @@ onMounted(async () => {
   padding: 0;
   box-sizing: border-box;
 }
+
+.logout-button {
+  padding: 10px 25px;
+  background-color: #e74c3c; /* Red color */
+  color: white;
+  border: none;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.3s, transform 0.2s;
+}
+
+.logout-button:hover {
+  background-color: #c0392b;
+  transform: translateY(-2px);
+}
+
 
 body, html, #app {
   height: 100%;

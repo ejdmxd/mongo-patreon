@@ -17,6 +17,7 @@ let authConfig: client.Configuration;
 
 export function useAuth() {
 
+
     const init = async () => {
         const issuerUri = `${config.keycloak.baseUrl}/realms/${config.keycloak.realm}`;
         authConfig = await client.discovery(
@@ -100,6 +101,16 @@ export function useAuth() {
         return state.user?.['email'];
     };
 
+    const logout = () => {
+        state.authenticated = false;
+        state.accessToken = null;
+        state.user = null;
+        localStorage.removeItem('code_verifier');
+        localStorage.removeItem('state');
+        localStorage.removeItem('access_token');
+        window.location.href = '/';
+    };
+
     return {
         state,
         error,
@@ -108,6 +119,7 @@ export function useAuth() {
         handleCallback,
         authorizedRequest,
         getUsername,
-        getEmail
+        getEmail,
+        logout
     };
 }

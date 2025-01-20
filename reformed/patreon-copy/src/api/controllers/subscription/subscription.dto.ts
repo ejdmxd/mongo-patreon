@@ -1,19 +1,27 @@
-import {IsArray, IsDateString, IsInstance, IsMongoId, IsNotEmpty, IsOptional, Length, Min} from "class-validator";
+import {
+    IsArray,
+    IsDateString,
+    IsInstance,
+    IsMongoId,
+    IsNotEmpty,
+    IsNumber,
+    IsOptional,
+    Length, Max,
+    Min
+} from "class-validator";
+import {ObjectId} from "mongodb";
 
 export class SubscriptionDto {
     @IsMongoId()
     @IsNotEmpty()
-    userId: string;
+    userId: ObjectId;
 
     @IsMongoId()
     @IsNotEmpty()
-    communityId: string;
+    communityId: ObjectId;
 
-    @IsNotEmpty()
-    @IsDateString()
-    startedAt: string;
-
-    @IsNotEmpty()
-    @IsDateString()
-    expiresAt: string;
+    @IsNumber()
+    @Min(1)
+    @Max(12)
+    months: number;
 }

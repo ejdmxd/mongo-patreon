@@ -4,14 +4,8 @@ import LoginCallbackView from "../views/LoginCallbackView.vue";
 import CommunityDetailView from "../views/CommunityDetailView.vue";
 import { useAuth } from "@/composables/useAuth";
 import AddCommunityView from "@/views/AddCommunityView.vue";
+import config from "@/config";
 
-const authGuard = (to, from, next) => {
-  const auth = useAuth();
-  if (!auth.state.authenticated) {
-    return next({ name: "home" }); // Redirect to home if not authenticated
-  }
-  next(); // Allow access if authenticated
-};
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -36,7 +30,6 @@ const router = createRouter({
       name: "community-detail",
       component: CommunityDetailView,
       props: true,
-      beforeEnter: authGuard,
     },
     {
       path: "/add-community",
