@@ -1,83 +1,111 @@
-<script setup lang="ts">
-import { ref } from "vue";
-import { useAuth } from "@/composables/useAuth";
-import { storage } from "@/firebase/firebase";
-import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
-import config from "@/config";
-import {useRoute} from "vue-router";
-
-const route = useRoute();
-const auth = useAuth();
-const text = ref("");
-const imageFile = ref<File | null>(null);
-const uploading = ref(false);
-
-const handleImageUpload = async () => {
-  if (!imageFile.value) return null;
-
-  const fileRef = storageRef(storage, `posts/${Date.now()}_${imageFile.value.name}`);
-  await uploadBytes(fileRef, imageFile.value);
-  return await getDownloadURL(fileRef); // Get public URL of uploaded image
-};
-
-const submitPost = async () => {
-  if (!text.value.trim()) {
-    alert("Post text is required!");
-    return;
-  }
-
-  try {
-    uploading.value = true;
-
-    // Upload image to Firebase (if provided)
-    const mediaUrl = imageFile.value ? await handleImageUpload() : null;
-
-    // Send post data to backend
-    await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}/posts`, {
-      method: "POST",
-      data: {
-        text: text.value,
-        mediaUrl,
-      },
-    });
-
-    alert("Post added successfully!");
-    text.value = "";
-    imageFile.value = null;
-  } catch (error) {
-    console.error("Error adding post:", error);
-    alert("Failed to add post.");
-  } finally {
-    uploading.value = false;
-  }
-};
-</script>
-
 <template>
-  <div class="add-post-form">
-    <h2>Add a Post</h2>
+  <div>
+    <form @submit.prevent="handleSubmit">
+      <label for="fileInput">Vyberte obrázek:</label>
+      <input
+          id="fileInput"
+          type="file"
+          @change="handleFileChange"
+          accept="image/*"
+          :disabled="isUploading"
+      />
+      <div v-if="isUploading">Nahrávání obrázku...</div>
+      <div v-if="uploadError" class="error">{{ uploadError }}</div>
 
-    <textarea v-model="text" placeholder="Write your post..." rows="4"></textarea>
+      <label for="postText">Text příspěvku:</label>
+      <textarea
+          id="postText"
+          v-model="postText"
+          placeholder="Zadejte text příspěvku"
+      ></textarea>
 
-    <input type="file" @change="e => imageFile.value = e.target.files[0]" />
-
-    <button :disabled="uploading" @click="submitPost">
-      {{ uploading ? "Uploading..." : "Submit Post" }}
-    </button>
+      <button type="submit" :disabled="isUploading || !postText.trim()">
+        Přidat příspěvek
+      </button>
+    </form>
   </div>
 </template>
 
+<script>
+import { ref } from "vue";
+import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
+import {useAuth} from "@/composables/useAuth.ts";
+import {storage} from "@/firebase/firebase.ts";
+import config from "@/config";
+import {useRoute} from "vue-router";
+
+
+export default {
+  props: {
+    communityId: {
+      type: String,
+      required: true,
+    },
+  },
+  setup(props) {
+    const route = useRoute();
+    const auth = useAuth()
+    const postText = ref("");
+    const uploadedImageUrl = ref("");
+    const isUploading = ref(false);
+    const uploadError = ref(null);
+
+    const handleFileChange = async (event) => {
+      const file = event.target.files[0];
+      if (!file) {
+        uploadError.value = "Nebyl vybrán žádný soubor.";
+        return;
+      }
+
+      isUploading.value = true;
+      uploadError.value = null;
+
+      try {
+        const storageReference = storageRef(storage, `uploads/${file.name}`);
+        const snapshot = await uploadBytes(storageReference, file);
+        uploadedImageUrl.value = await getDownloadURL(snapshot.ref);
+        isUploading.value = false;
+      } catch (error) {
+        uploadError.value = "Chyba při nahrávání obrázku.";
+        isUploading.value = false;
+      }
+    };
+
+    const handleSubmit = async () => {
+      try {
+
+        const response = await auth.authorizedRequest(config.backendUrl +
+            `/communities/${route.params.id}/posts`,
+            {
+              method: "POST",
+              data: {
+                text: postText.value,
+                mediaUrl: uploadedImageUrl.value || null,
+              }
+            }
+        );
+        console.log("Příspěvek byl přidán:", response.data);
+        postText.value = "";
+        uploadedImageUrl.value = "";
+      } catch (error) {
+        console.error("Chyba při odesílání příspěvku:", error);
+      }
+    };
+
+    return {
+      postText,
+      uploadedImageUrl,
+      isUploading,
+      uploadError,
+      handleFileChange,
+      handleSubmit,
+    };
+  },
+};
+</script>
+
 <style scoped>
-.add-post-form {
-  margin-top: 20px;
-}
-
-textarea {
-  width: 100%;
-  margin-bottom: 10px;
-}
-
-button {
-  margin-top: 10px;
+.error {
+  color: red;
 }
 </style>
