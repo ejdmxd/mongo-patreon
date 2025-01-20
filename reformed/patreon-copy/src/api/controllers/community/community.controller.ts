@@ -1,0 +1,100 @@
+import {communityService} from "../../../business/community.service";
+import {validateBody, validateParams} from "../../../middleware/validation.middleware";
+import {IdParam} from "../../../types/base.dto";
+import {Request, Response} from 'express';
+import {CommunityDto} from "./community.dto";
+import {Community} from "../../../persistence/models/community.model";
+import {subscriptionService} from "../../../business/subscription.service";
+import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
+import {ApiError} from "../../../types/api.error";
+import {userService} from "../../../business/user.service";
+
+export class CommunityController {
+    async getAll(req: Request, res: Response) {
+        const communities = await communityService.getAll();
+        res.status(200).send(communities);
+    }
+
+    async getById(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
+        const community = await communityService.getById(id);
+
+        if (!community) {
+            throw new ApiError('not found', 'Community not found', 404)
+        }
+
+        res.status(200).send(community);
+    }
+
+    async create(req: Request, res: Response) {
+            const dto = await validateBody(req, CommunityDto);
+        for (const admin of dto.admins) {
+            const user = await userService.getById(admin);
+            if (!user) {
+                throw new ApiError('not found', `Admin with id ${admin} not found`, 409);
+            }
+        }
+            const community = await communityService.create(dto);
+            res.status(201).send(community);
+    }
+
+    async update(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
+        const dto = await validateBody(req, CommunityDto);
+
+        const updatedCommunity = await communityService.update(id, dto);
+
+        if (!updatedCommunity) {
+            throw new ApiError('not found', 'Community not found', 404)
+        }
+
+        res.status(202).send(updatedCommunity);
+    }
+
+    async delete(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
+        const success = await communityService.delete(id);
+
+        if (!success) {
+            throw new ApiError('not found', 'Community not found', 404)
+        }
+
+        res.status(204).send();
+    }
+
+    async getActiveUsers(req: Request, res: Response) {
+
+            const { id } = await validateParams(req, IdParam);
+            const community = await Community.findById(id);
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404)
+            }
+        try {
+            const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
+            const activeUsers = subscriptions.map((sub) => sub.user);
+            res.status(200).json(activeUsers);
+        } catch (error) {
+            console.error('Error fetching active users:', error);
+            res.status(500).json({ message: 'Error fetching active users', error: error.message });
+        }
+    }
+
+    async getCommunitySubscriptions(req, res) {
+
+            const { id } = await validateParams(req, IdParam);
+
+            const community = await Community.findById(id);
+
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404)
+            }
+
+        try {
+            const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
+            res.status(200).send(subscriptions);
+        } catch (error) {
+            console.error('Error fetching community subscriptions:', error);
+            res.status(500).send({ message: 'Error fetching community subscriptions', error: error.message });
+        }
+    }
+}
