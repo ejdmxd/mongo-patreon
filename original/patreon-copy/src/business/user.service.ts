@@ -14,7 +14,6 @@ export const userService = {
         const user = new User({
             username: dto.username,
             email: dto.email,
-            password: dto.password,
         });
         return user.save();
     },

@@ -96,6 +96,10 @@ export function useAuth() {
         return state.user?.['resource_access']?.[config.keycloak.clientId]?.roles ?? []
     }
 
+    const getEmail = () => {
+        return state.user?.['email'];
+    };
+
     return {
         state,
         error,
@@ -103,6 +107,7 @@ export function useAuth() {
         login,
         handleCallback,
         authorizedRequest,
-        getUsername
+        getUsername,
+        getEmail
     };
 }

@@ -1,4 +1,5 @@
 import {User} from "../persistence/models/user.model";
+import {UserDto} from "../api/controllers/user/user.dto";
 
 export const userService = {
 
@@ -12,6 +13,15 @@ export const userService = {
 
     async getByEmail(email: string) {
         return User.findOne({email: email});
+    },
+
+    async createUser(dto: UserDto) {
+        const user = new User({
+            username: dto.username,
+            email: dto.email,
+            password: dto.roles,
+        });
+        return user.save();
     },
 
 }

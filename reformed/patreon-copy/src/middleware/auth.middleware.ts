@@ -36,6 +36,8 @@ const parseUserDataFromToken = (decoded) => {
     }
 }
 
+
+
 export const oAuthModel = {
     async getAccessToken(accessToken: string) {
         const options = {

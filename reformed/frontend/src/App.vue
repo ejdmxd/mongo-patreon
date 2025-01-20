@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView } from 'vue-router';
 import { useAuth } from "@/composables/useAuth";
 import { onMounted, ref } from "vue";
 
@@ -34,16 +34,14 @@ onMounted(async () => {
           >
             Log in
           </button>
-          <p v-else class="welcome-message">Welcome, {{ auth.getUsername() }}!</p>
+          <p v-else class="welcome-message">Welcome, {{ auth.getEmail() }}!</p>
         </div>
       </nav>
     </header>
 
     <main class="content">
-      <HelloWorld msg="You did it!" />
+      <RouterView />
     </main>
-
-    <RouterView />
   </div>
 </template>
 
@@ -158,8 +156,9 @@ header {
   min-height: 100vh;
 }
 
-.logo {
-  margin-bottom: 20px;
+.router-view {
+  width: 100%;
+  flex-grow: 1;
 }
 
 @media (max-width: 768px) {

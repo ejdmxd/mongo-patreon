@@ -1,8 +1,11 @@
 import 'reflect-metadata';
 import {Request, Response} from 'express';
-import {validateQuery} from "../../../middleware/validation.middleware";
-import {SearchQuery} from "../../../types/base.dto";
+import {validateBody, validateParams, validateQuery} from "../../../middleware/validation.middleware";
+import {IdParam, SearchQuery} from "../../../types/base.dto";
 import {userService} from "../../../business/user.service";
+import {ApiError} from "../../../types/api.error";
+import {subscriptionService} from "../../../business/subscription.service";
+import {UserDto} from "./user.dto";
 
 export class UserController {
 
@@ -12,6 +15,22 @@ export class UserController {
         res.status(200).send(users)
     }
 
+    async getUserSubscriptions(req, res) {
+        const { id } = await validateParams(req, IdParam);
+
+        const user = await userService.getById(id);
+
+        if (!user) {
+            throw new ApiError('not found', 'User not found', 404)
+        }
+
+        try {
+            const subscriptions = await subscriptionService.getUserSubscriptions(id);
+            res.status(200).send(subscriptions);
+        } catch (error) {
+            res.status(500).send({ message: 'Error fetching user subscriptions', error });
+        }
+    }
     async getUserReservations(req: Request, res: Response) {
         const user = res.locals.oauth?.token?.user
         const userData = await userService.getByEmail(user.email)
@@ -21,7 +40,15 @@ export class UserController {
             return
         }
 
-        res.status(200).send(userData.reservations)
     }
+
+
+    async create(req: Request, res: Response) {
+        const dto = await validateBody(req, UserDto);
+
+        const newUser = await userService.createUser(dto);
+        res.status(201).send(newUser);
+    }
+
 
 }

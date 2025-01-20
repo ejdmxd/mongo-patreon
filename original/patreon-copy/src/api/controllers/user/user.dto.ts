@@ -7,8 +7,4 @@ export class UserDto {
 
     @IsNotEmpty()
     email: string;
-
-    @IsNotEmpty()
-    @Length(6, 50)
-    password: string;
 }
