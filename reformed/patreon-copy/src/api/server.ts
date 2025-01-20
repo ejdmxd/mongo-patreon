@@ -49,6 +49,7 @@ server.post('/flights/:id/reservations', flightsController.createReservation)
 
 
 const communityController = new CommunityController();
+server.post('/communities/:id/posts', [auth.authenticate()], communityController.addPost);
 server.get('/communities', communityController.getAll);
 server.get('/communities/:id', communityController.getById);
 server.post('/communities', [auth.authenticate()], communityController.create);

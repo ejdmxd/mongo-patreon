@@ -3,6 +3,7 @@ import {ref, onMounted, computed} from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useRoute } from "vue-router";
 import config from "@/config";
+import PostForm from "@/components/PostForm.vue";
 
 const route = useRoute();
 const auth = useAuth();
@@ -38,12 +39,19 @@ onMounted(async () => {
       <h1>{{ community.name }}</h1>
       <p>{{ community.description }}</p>
 
-      <button v-if="isAdmin" @click="addPost">Add Post</button>
+      <PostForm v-if="isAdmin" />
 
       <h2>Admins</h2>
       <ul>
         <li v-for="admin in community.admins" :key="admin._id">
           {{ admin.name }} ({{ admin.email }})
+        </li>
+      </ul>
+      <h2>Posts</h2>
+      <ul>
+        <li v-for="post in community.posts" :key="post._id">
+          <p>{{ post.content.text }}</p>
+          <img v-for="media in post.content.media" :src="media" :key="media" alt="Post Media" />
         </li>
       </ul>
     </div>

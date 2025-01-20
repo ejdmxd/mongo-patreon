@@ -26,6 +26,43 @@ export class CommunityController {
         res.status(200).send(community);
     }
 
+    async addPost(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
+        const { text, mediaUrl } = req.body;
+
+        if (!text) {
+            throw new ApiError("bad request", "Post text is required", 400);
+        }
+
+        const community = await communityService.getById(id);
+        if (!community) {
+            throw new ApiError("not found", "Community not found", 404);
+        }
+
+        const user = res.locals.oauth?.token?.user;
+        const author = await userService.getByEmail(user.email);
+
+        if (!author) {
+            throw new ApiError("not found", "Author not found", 404);
+        }
+
+        const post = {
+            authorId: author._id,
+            content: {
+                text,
+                media: mediaUrl ? [mediaUrl] : [],
+            },
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        };
+
+        community.posts.push(post);
+        await community.save();
+
+        res.status(201).send(post);
+    }
+
+
 
     async create(req: Request, res: Response) {
         console.log("Request Body:", req.body);
