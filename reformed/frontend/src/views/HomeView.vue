@@ -5,6 +5,9 @@ import config from "@/config";
 import {useStatusService} from "@/composables/useStatusService";
 import type {AircraftStatus} from "@/model/AircraftStatus";
 import {useAuth} from "@/composables/useAuth";
+import CommunityList from "@/components/CommunityList.vue";
+
+
 
 const aircrafts = ref<Array<Aircraft>>([])
 const statuses = ref<Map<string, AircraftStatus>>(new Map())
@@ -32,6 +35,16 @@ onMounted(async () => {
 
 <template>
   <main>
+    <CommunityList></CommunityList>
+    <div class="community-list">
+      <ul>
+        <li v-for="community in communities" :key="community._id">
+          <RouterLink :to="{ name: 'community-detail', params: { id: community._id } }">
+            {{ community.name }}
+          </RouterLink>
+        </li>
+      </ul>
+    </div>
     <h1>Aircrafts</h1>
     <div v-for="aircraft in aircrafts" :key="aircraft.name">
       <h3>{{ aircraft.name }}</h3>

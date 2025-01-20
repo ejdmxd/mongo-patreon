@@ -1,7 +1,16 @@
 import { createRouter, createWebHistory } from "vue-router";
 import HomeView from "../views/HomeView.vue";
 import LoginCallbackView from "../views/LoginCallbackView.vue";
-import AddCommunityView from "../views/AddCommunityView.vue";
+import CommunityDetailView from "../views/CommunityDetailView.vue";
+import { useAuth } from "@/composables/useAuth";
+
+const authGuard = (to, from, next) => {
+  const auth = useAuth();
+  if (!auth.state.authenticated) {
+    return next({ name: "home" }); // Redirect to home if not authenticated
+  }
+  next(); // Allow access if authenticated
+};
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -22,9 +31,11 @@ const router = createRouter({
       component: LoginCallbackView,
     },
     {
-      path: "/add-community",
-      name: "add-community",
-      component: AddCommunityView,
+      path: "/communities/:id",
+      name: "community-detail",
+      component: CommunityDetailView,
+      props: true,
+      beforeEnter: authGuard, // Ensure only authenticated users can access
     },
   ],
 });
