@@ -20,11 +20,12 @@ export class CommunityController {
         const community = await communityService.getById(id);
 
         if (!community) {
-            throw new ApiError('not found', 'Community not found', 404)
+            throw new ApiError('not found', 'Community not found', 404);
         }
 
         res.status(200).send(community);
     }
+
 
     async create(req: Request, res: Response) {
         console.log("Request Body:", req.body);

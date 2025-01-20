@@ -10,7 +10,6 @@ export const communityService = {
         return Community.findById(id).populate('admins', 'name email');
     },
 
-
     async create(data: CommunityDto) {
         try {
             const community = new Community(data);

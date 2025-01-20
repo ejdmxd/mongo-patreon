@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { useAuth } from "@/composables/useAuth";
 import { useRoute } from "vue-router";
+import config from "@/config";
 
 const route = useRoute();
 const auth = useAuth();
@@ -11,8 +12,7 @@ const error = ref(null);
 
 onMounted(async () => {
   try {
-    // Use auth.authorizedRequest to fetch community details
-    const response = await auth.authorizedRequest(`/communities/${route.params.id}`);
+    const response = await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}`);
     community.value = response;
   } catch (err) {
     console.error("Error fetching community details:", err);
@@ -32,6 +32,7 @@ onMounted(async () => {
       <p>{{ community.description }}</p>
       <h2>Admins</h2>
       <ul>
+        <!-- Loop through populated admins -->
         <li v-for="admin in community.admins" :key="admin._id">
           {{ admin.name }} ({{ admin.email }})
         </li>

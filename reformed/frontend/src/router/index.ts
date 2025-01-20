@@ -3,6 +3,7 @@ import HomeView from "../views/HomeView.vue";
 import LoginCallbackView from "../views/LoginCallbackView.vue";
 import CommunityDetailView from "../views/CommunityDetailView.vue";
 import { useAuth } from "@/composables/useAuth";
+import AddCommunityView from "@/views/AddCommunityView.vue";
 
 const authGuard = (to, from, next) => {
   const auth = useAuth();
@@ -35,7 +36,12 @@ const router = createRouter({
       name: "community-detail",
       component: CommunityDetailView,
       props: true,
-      beforeEnter: authGuard, // Ensure only authenticated users can access
+      beforeEnter: authGuard,
+    },
+    {
+      path: "/add-community",
+      name: "add-community",
+      component: AddCommunityView,
     },
   ],
 });
