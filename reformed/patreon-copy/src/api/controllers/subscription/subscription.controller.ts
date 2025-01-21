@@ -45,39 +45,55 @@ export class SubscriptionController {
     }
 
     async createSubscription(req: Request, res: Response) {
-        const dto: SubscriptionDto = await validateBody(req, SubscriptionDto);
-
-        const user = await User.findById(dto.userId);
-        const community = await Community.findById(dto.communityId);
-
-        if (!user) {
-            throw new ApiError('not found', 'User not found', 404);
-        }
-
-        if (!community) {
-            throw new ApiError('not found', 'Community not found', 404);
-        }
+        const { userId, communityId, months } = req.body;
 
         try {
-            // Pass only the IDs to the service
-            const newSubscription = await subscriptionService.create(user._id.toString(), community._id.toString(), dto.months);
+            const startDate = new Date();
+            const endDate = new Date();
+            endDate.setMonth(startDate.getMonth() + months);
+
+            const newSubscription = new Subscription({
+                user: userId,
+                community: communityId,
+                status: SubscriptionStatus.active,
+                startedAt: startDate,
+                expiresAt: endDate,
+            });
+
+            await newSubscription.save();
+
             res.status(201).send(newSubscription);
         } catch (error) {
-            res.status(500).send({ message: 'Error creating subscription', error });
+            res.status(500).send({ message: "Error creating subscription", error });
         }
     }
 
 
-    async checkAccess(req: Request, res: Response) {
+    async checkAccess (req: Request, res: Response) {
         const { userId, communityId } = req.body;
 
         try {
-            const hasAccess = await subscriptionService.checkAccess(userId, communityId);
-            res.status(200).send({ hasAccess });
+            const activeSubscription = await Subscription.findOne({
+                user: userId,
+                community: communityId,
+                status: SubscriptionStatus.active,
+            });
+
+            const community = await Community.findById(communityId);
+
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404)
+            }
+
+            const isAdmin = community.admins.some((admin) => admin.equals(userId));
+
+            res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
         } catch (error) {
-            res.status(500).send({ message: 'Error checking access', error });
+            res.status(500).send({ message: "Error checking access", error });
         }
-    }
+    };
+
+
 
     async getAll(req, res){
         const subscription = await communityService.getAll();

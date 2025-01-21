@@ -57,8 +57,7 @@ const checkAccess = async () => {
     if (isAdmin) {
       hasAccess.value = true;
       return;
-    }else{
-
+    }
       const response = await auth.authorizedRequest(config.backendUrl + "/check-access", {
         method: "POST",
         data: {
@@ -68,8 +67,6 @@ const checkAccess = async () => {
       });
 
       hasAccess.value = response.hasAccess;
-
-    }
   } catch (err) {
     console.error("Error checking access:", err);
     error.value = "Failed to check access.";

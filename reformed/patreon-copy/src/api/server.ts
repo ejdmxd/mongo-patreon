@@ -60,45 +60,12 @@ server.delete('/communities/:id', communityController.delete);
 server.get('/communities/users/:id', communityController.getActiveUsers);
 server.get('/communities/subscriptions/:id', communityController.getCommunitySubscriptions);
 
+
+
 const subscriptionController = new SubscriptionController();
 server.get('/subscriptions', subscriptionController.getAll);
-server.post('/check-access', async (req, res) => {
-    const { userId, communityId } = req.body;
-
-    const activeSubscription = await Subscription.findOne({
-        user: userId,
-        community: communityId,
-        status: SubscriptionStatus.active,
-    });
-
-    const community = await Community.findById(communityId);
-
-    const isAdmin = community?.admins.some((admin) => admin.equals(userId));
-
-    res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
-});
-server.post('/subscriptions', async (req, res) => {
-    const { userId, communityId, months } = req.body;
-
-    try {
-        const startDate = new Date();
-        const endDate = new Date();
-        endDate.setMonth(startDate.getMonth() + months);
-
-        const newSubscription = new Subscription({
-            user: userId,
-            community: communityId,
-            status: SubscriptionStatus.active,
-            startedAt: startDate,
-            expiresAt: endDate,
-        });
-
-        await newSubscription.save();
-        res.status(201).send(newSubscription);
-    } catch (error) {
-        res.status(500).send({ message: 'Error creating subscription', error });
-    }
-});
+server.post("/check-access", subscriptionController.checkAccess);
+server.post("/subscriptions", subscriptionController.createSubscription);
 
 // Middleware: Error handling
 server.use(apiErrorHandler)
