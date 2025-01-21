@@ -5,6 +5,8 @@ import { useRoute } from "vue-router";
 import config from "@/config";
 import PostForm from "@/components/PostForm.vue";
 import ModalUsers from "@/components/ModalUsers.vue";
+import ConfirmationDialog from "@/components/ConfirmationDialog.vue";
+import router from "@/router";
 
 console.log("CommunityDetail component loaded");
 const route = useRoute();
@@ -15,6 +17,9 @@ const error = ref(null);
 const hasAccess = ref(false);
 const showSubscriptionForm = ref(false);
 
+const showDeletePostDialog = ref(false);
+const showDeleteGroupDialog = ref(false);
+const selectedPostId = ref(null);
 
 const showModal = ref(false);
 const activeSubscribers = ref([]);
@@ -68,6 +73,56 @@ const fetchActiveSubscribers = async () => {
   } catch (err) {
     console.error("Error fetching active subscribers:", err);
     alert("Failed to fetch active subscribers.");
+  }
+};
+
+const deletePost = async () => {
+  try {
+    await auth.authorizedRequest(
+        `${config.backendUrl}/communities/${route.params.id}/posts/${selectedPostId.value}`,
+        { method: "DELETE" }
+    );
+
+    alert("Post deleted successfully.");
+
+    const response = await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}`);
+    community.value = response;
+
+  } catch (err) {
+    console.error("Error deleting post:", err);
+  } finally {
+    showDeletePostDialog.value = false;
+  }
+};
+
+const deleteGroup = async () => {
+  try {
+    await auth.authorizedRequest(`${config.backendUrl}/communities/${route.params.id}`, { method: "DELETE" });
+
+    alert("Group deleted successfully.");
+
+    router.push("/");
+  } catch (err) {
+    console.error("Error deleting group:", err);
+  } finally {
+    showDeleteGroupDialog.value = false;
+  }
+};
+
+const updateGroupDetails = async (name, description) => {
+  try {
+    await auth.authorizedRequest(`${config.backendUrl}/communities/${route.params.id}/details`, {
+      method: "PUT",
+      data: { name, description },
+    });
+
+    alert("Group details updated successfully.");
+
+    const response = await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}`);
+    community.value = response;
+
+  } catch (err) {
+    console.error("Error updating group details:", err);
   }
 };
 
@@ -177,6 +232,25 @@ onMounted(async () => {
     <div v-else>
       <h1>{{ community.name }}</h1>
       <p>{{ community.description }}</p>
+      <!-- Admin Actions -->
+      <div v-if="isAdmin">
+        <!-- Update Group Details -->
+        <h3>Update Group Details</h3>
+        <form @submit.prevent="updateGroupDetails(newName, newDescription)">
+          <label for="newName">New Name:</label>
+          <input type="text" id="newName" v-model="newName" placeholder="Enter new name" />
+
+          <label for="newDescription">New Description:</label>
+          <textarea id="newDescription" v-model="newDescription" placeholder="Enter new description"></textarea>
+
+          <button type="submit">Update Group</button>
+        </form>
+
+        <!-- Delete Group Button -->
+        <button @click="showDeleteGroupDialog = true" class="delete-group-button">
+          Delete Group
+        </button>
+      </div>
       <!-- Button to view active subscribers -->
       <button @click="fetchActiveSubscribers">View Active Subscribers</button>
 
@@ -189,13 +263,43 @@ onMounted(async () => {
           {{ admin.name }} ({{ admin.email }})
         </li>
       </ul>
+      <!-- List of Posts -->
       <h2>Posts</h2>
       <ul>
         <li v-for="post in community.posts" :key="post._id">
           <p>{{ post.content.text }}</p>
-          <img v-for="media in post.content.media" :src="media" :key="media" alt="Post Media" />
+          <img
+              v-for="media in post.content.media"
+              :src="media"
+              :key="media"
+              alt="Post Media"
+              class="post-media"
+          />
+          <button
+              v-if="isAdmin"
+              @click="
+              selectedPostId.value = post._id;
+              showDeletePostDialog = true;
+            "
+              class="delete-post-button"
+          >
+            Delete Post
+          </button>
         </li>
       </ul>
+
+      <ConfirmationDialog
+          :visible="showDeletePostDialog"
+          message="Are you sure you want to delete this post?"
+          @confirm="deletePost"
+          @close="showDeletePostDialog = false"
+      />
+      <ConfirmationDialog
+          :visible="showDeleteGroupDialog"
+          message="Are you sure you want to delete this group? This action cannot be undone."
+          @confirm="deleteGroup"
+          @close="showDeleteGroupDialog = false"
+      />
       <ModalUsers :visible="showModal" @close="showModal = false">
         <h3>Active Subscribers ({{ subscriberCount }})</h3>
         <ul>

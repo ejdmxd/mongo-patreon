@@ -60,6 +60,9 @@ server.delete('/communities/:id', communityController.delete);
 server.get('/communities/users/:id', communityController.getActiveUsers);
 server.get('/communities/subscriptions/:id', communityController.getCommunitySubscriptions);
 server.put('/communities/:id/admins', [auth.authenticate()], communityController.updateAdmins);
+server.delete('/communities/:id/posts/:postId', [auth.authenticate()], communityController.deletePost);
+server.put('/communities/:id/details', [auth.authenticate()], communityController.updateGroupDetails);
+server.delete('/communities/:id', [auth.authenticate()], communityController.deleteGroup);
 
 
 

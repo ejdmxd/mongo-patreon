@@ -222,5 +222,75 @@ export class CommunityController {
             res.status(500).send({ message: 'Error fetching community subscriptions', error: error.message });
         }
     }
+    async deletePost(req: Request, res: Response) {
+        const { id, postId } = req.params;
+
+        const community = await Community.findById(id);
+        if (!community) {
+            throw new ApiError('not found', 'Community not found', 404);
+        }
+
+        const loggedInUserEmail = res.locals.oauth?.token?.user?.email;
+        const user = await userService.getByEmail(loggedInUserEmail);
+        if (!user || !community.admins.includes(user._id)) {
+            throw new ApiError('Unauthorized', 'Only admins can update group details.', 403);
+        }
+
+        const postIndex = community.posts.findIndex((post) => post._id.equals(postId));
+        if (postIndex === -1) {
+            throw new ApiError('not found', 'Post not found.', 403);
+        }
+
+        community.posts.splice(postIndex, 1);
+        await community.save();
+
+        res.status(200).send({ message: "Post deleted successfully." });
+    }
+
+    async updateGroupDetails(req: Request, res: Response) {
+        const { id } = req.params; // Community ID
+        const { name, description } = req.body;
+
+        const community = await Community.findById(id);
+        if (!community) {
+            throw new ApiError('not found', 'Community not found', 404);
+        }
+
+        const loggedInUserEmail = res.locals.oauth?.token?.user?.email;
+        const user = await userService.getByEmail(loggedInUserEmail);
+        if (!user || !community.admins.includes(user._id)) {
+            throw new ApiError('Unauthorized', 'Only admins can update group details.', 403);
+        }
+
+        if (name) community.name = name;
+        if (description) community.description = description;
+
+        await community.save();
+
+        res.status(200).send({ message: "Group details updated successfully.", community });
+    }
+
+
+    async deleteGroup(req: Request, res: Response) {
+        const { id } = req.params;
+
+        const community = await Community.findById(id);
+        if (!community) {
+            throw new ApiError('not found', 'Community not found', 404);
+        }
+
+
+        const loggedInUserEmail = res.locals.oauth?.token?.user?.email;
+        const user = await userService.getByEmail(loggedInUserEmail);
+        if (!user || !community.admins.includes(user._id)) {
+            throw new ApiError('Unauthorized', 'Only admins can delete group.', 403);
+        }
+
+        await Community.findByIdAndDelete(id);
+
+        res.status(200).send({ message: "Group deleted successfully." });
+    }
 
 }
+
+
