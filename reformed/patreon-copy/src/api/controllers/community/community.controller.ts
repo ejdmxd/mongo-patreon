@@ -164,6 +164,45 @@ export class CommunityController {
         }
     }
 
+    async updateAdmins(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
+        const { email, action } = req.body;
+
+        try {
+            const community = await Community.findById(id);
+            if (!community) {
+                throw new ApiError('not found', 'Community not found', 404);
+            }
+
+            const user = await userService.getByEmail(email);
+            if (!user) {
+                throw new ApiError('not found', `User with email ${email} not found`, 404);
+            }
+
+            const loggedInUserEmail = res.locals.oauth?.token?.user?.email;
+            if (loggedInUserEmail === email) {
+                throw new ApiError('invalid action', 'You cannot modify yourself', 404)
+            }
+
+            if (action === 'add') {
+                if (!community.admins.includes(user._id)) {
+                    community.admins.push(user._id);
+                }
+            } else if (action === 'remove') {
+                community.admins = community.admins.filter((adminId) => !adminId.equals(user._id)); // Remove user from admins
+            } else {
+                throw new ApiError('invalid action', 'Invalid action. Use \'add\' or \'remove\'.', 404)
+            }
+
+            await community.save();
+
+            res.status(200).send({ message: `User ${action === 'add' ? 'added to' : 'removed from'} admins.` });
+        } catch (error) {
+            console.error('Error updating admins:', error);
+            res.status(500).send({ message: 'Error updating admins', error });
+        }
+    }
+
 
     async getCommunitySubscriptions(req, res) {
 

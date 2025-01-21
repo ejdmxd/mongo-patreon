@@ -59,6 +59,8 @@ server.put('/communities/:id', communityController.update);
 server.delete('/communities/:id', communityController.delete);
 server.get('/communities/users/:id', communityController.getActiveUsers);
 server.get('/communities/subscriptions/:id', communityController.getCommunitySubscriptions);
+server.put('/communities/:id/admins', [auth.authenticate()], communityController.updateAdmins);
+
 
 
 

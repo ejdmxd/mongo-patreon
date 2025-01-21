@@ -20,7 +20,6 @@ const showModal = ref(false);
 const activeSubscribers = ref([]);
 const subscriberCount = computed(() => activeSubscribers.value.length);
 
-// Subscription logic
 const months = ref(1);
 const isSubscribing = ref(false);
 const subscriptionError = ref(null);
@@ -48,8 +47,8 @@ const subscribe = async () => {
 
     console.log("Subscription successful");
     alert("Subscription successful!");
-    showSubscriptionForm.value = false; // Hide form after subscription
-    await checkAccess(); // Re-check access after subscribing
+    showSubscriptionForm.value = false;
+    await checkAccess();
   } catch (err) {
     console.error("Error creating subscription:", err);
     subscriptionError.value = "Failed to create subscription.";
@@ -60,14 +59,11 @@ const subscribe = async () => {
 
 
 const fetchActiveSubscribers = async () => {
-  console.log("Fetching active subscribers...");
-
   try {
     const response = await auth.authorizedRequest(
         `${config.backendUrl}/communities/users/${route.params.id}`
     );
     activeSubscribers.value = response;
-    console.log("Active subscribers fetched:", response);
     showModal.value = true;
   } catch (err) {
     console.error("Error fetching active subscribers:", err);
@@ -75,14 +71,32 @@ const fetchActiveSubscribers = async () => {
   }
 };
 
+const updateAdminStatus = async (email: string, action: "add" | "remove") => {
+  try {
+    console.log(`Updating admin status for ${email} with action: ${action}`);
+
+    await auth.authorizedRequest(`${config.backendUrl}/communities/${route.params.id}/admins`, {
+      method: "PUT",
+      data: { email, action },
+    });
+
+    alert(`User ${action === "add" ? "added as" : "removed from"} admin successfully.`);
+
+    await fetchActiveSubscribers();
+  } catch (err) {
+    console.error(`Error updating admin status for ${email}:`, err);
+    alert("Failed to update admin status.");
+  }
+};
+
 
 const isAdmin = computed(() => {
   console.log("Checking if user is admin");
   if (!community.value || !auth.state.user) return false;
-  const userEmail = auth.getEmail(); // Get logged-in user's email
+  const userEmail = auth.getEmail();
   const adminCheck = community.value.admins.some((admin) => admin.email === userEmail);
   console.log("Admin check result:", adminCheck);
-  return adminCheck; // Compare emails
+  return adminCheck;
 });
 
 const checkAccess = async () => {
@@ -120,11 +134,11 @@ onMounted(async () => {
   console.log("onMounted lifecycle hook triggered");
 
   try {
-    await checkAccess(); // Check if the user has access
+    await checkAccess(); 
 
     if (!hasAccess.value) {
       console.log("User does not have access, showing subscription form");
-      showSubscriptionForm.value = true; // Show subscription form if no access
+      showSubscriptionForm.value = true;
       return;
     }
 
@@ -183,15 +197,31 @@ onMounted(async () => {
         </li>
       </ul>
       <ModalUsers :visible="showModal" @close="showModal = false">
-      <h3>Active Subscribers ({{ subscriberCount }})</h3>
-      <ul>
-        <li v-for="subscriber in activeSubscribers" :key="subscriber._id">
-          {{ subscriber.name }} ({{ subscriber.email }})
-          <span v-if="subscriber.isAdmin" class="admin-icon">⭐</span>
-          <span v-if="subscriber.email === auth.getEmail()"> (You)</span>
-        </li>
-      </ul>
-      <button @click="showModal = false">Close</button>
+        <h3>Active Subscribers ({{ subscriberCount }})</h3>
+        <ul>
+          <li v-for="subscriber in activeSubscribers" :key="subscriber._id">
+            {{ subscriber.name }} ({{ subscriber.email }})
+            <span v-if="subscriber.isAdmin" class="admin-icon">⭐</span>
+            <span v-if="subscriber.email === auth.getEmail()"> (You)</span>
+
+            <button
+                v-if="isAdmin && subscriber.email !== auth.getEmail() && !subscriber.isAdmin"
+                @click="updateAdminStatus(subscriber.email, 'add')"
+                class="add-admin-button"
+            >
+              Add as Admin
+            </button>
+
+            <button
+                v-if="isAdmin && subscriber.email !== auth.getEmail() && subscriber.isAdmin"
+                @click="updateAdminStatus(subscriber.email, 'remove')"
+                class="remove-admin-button"
+            >
+              Remove as Admin
+            </button>
+          </li>
+        </ul>
+        <button @click="showModal = false">Close</button>
     </ModalUsers>
     </div>
   </div>
