@@ -6,15 +6,14 @@ import config from "@/config";
 import PostForm from "@/components/PostForm.vue";
 import ModalUsers from "@/components/ModalUsers.vue";
 
-console.log("CommunityDetail component loaded"); // Log when the component is loaded
-
+console.log("CommunityDetail component loaded");
 const route = useRoute();
 const auth = useAuth();
 const community = ref(null);
 const loading = ref(true);
 const error = ref(null);
-const hasAccess = ref(false); // Track if the user has access
-const showSubscriptionForm = ref(false); // Show subscription form if no access
+const hasAccess = ref(false);
+const showSubscriptionForm = ref(false);
 
 
 const showModal = ref(false);
@@ -22,7 +21,7 @@ const activeSubscribers = ref([]);
 const subscriberCount = computed(() => activeSubscribers.value.length);
 
 // Subscription logic
-const months = ref(1); // Default subscription duration
+const months = ref(1);
 const isSubscribing = ref(false);
 const subscriptionError = ref(null);
 
@@ -77,7 +76,6 @@ const fetchActiveSubscribers = async () => {
 };
 
 
-// Check if the logged-in user is an admin based on email
 const isAdmin = computed(() => {
   console.log("Checking if user is admin");
   if (!community.value || !auth.state.user) return false;
@@ -87,7 +85,6 @@ const isAdmin = computed(() => {
   return adminCheck; // Compare emails
 });
 
-// Check access to the community
 const checkAccess = async () => {
   console.log("checkAccess function called");
 
@@ -186,20 +183,28 @@ onMounted(async () => {
         </li>
       </ul>
       <ModalUsers :visible="showModal" @close="showModal = false">
-        <h3>Active Subscribers ({{ subscriberCount }})</h3>
-        <ul>
-          <li v-for="subscriber in activeSubscribers" :key="subscriber._id">
-            {{ subscriber.name }} ({{ subscriber.email }})
-          </li>
-        </ul>
-        <button @click="showModal = false">Close</button>
-      </ModalUsers>
+      <h3>Active Subscribers ({{ subscriberCount }})</h3>
+      <ul>
+        <li v-for="subscriber in activeSubscribers" :key="subscriber._id">
+          {{ subscriber.name }} ({{ subscriber.email }})
+          <span v-if="subscriber.isAdmin" class="admin-icon">⭐</span>
+          <span v-if="subscriber.email === auth.getEmail()"> (You)</span>
+        </li>
+      </ul>
+      <button @click="showModal = false">Close</button>
+    </ModalUsers>
     </div>
   </div>
 </template>
 
 
 <style scoped>
+.admin-icon {
+  color: gold;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
 .community-detail {
   max-width: 800px;
   margin: auto;

@@ -6,7 +6,6 @@ import {userService} from "../../../business/user.service";
 import {ApiError} from "../../../types/api.error";
 import {subscriptionService} from "../../../business/subscription.service";
 import {UserDto} from "./user.dto";
-import {aircraftService} from "../../../business/aircraft.service";
 
 export class UserController {
 
@@ -47,7 +46,6 @@ export class UserController {
         }
 
     }
-
 
     async create(req: Request, res: Response) {
         const dto = await validateBody(req, UserDto);

@@ -8,6 +8,7 @@ import {subscriptionService} from "../../../business/subscription.service";
 import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
 import {ApiError} from "../../../types/api.error";
 import {userService} from "../../../business/user.service";
+import {User} from "../../../persistence/models/user.model";
 
 export class CommunityController {
     async getAll(req: Request, res: Response) {
@@ -114,21 +115,55 @@ export class CommunityController {
     }
 
     async getActiveUsers(req: Request, res: Response) {
+        const { id } = await validateParams(req, IdParam);
 
-            const { id } = await validateParams(req, IdParam);
-            const community = await Community.findById(id);
-            if (!community) {
-                throw new ApiError('not found', 'Community not found', 404)
-            }
+        // Fetch the community by ID
+        const community = await Community.findById(id);
+        if (!community) {
+            throw new ApiError('not found', 'Community not found', 404);
+        }
+
         try {
             const subscriptions = await subscriptionService.getCommunitySubscriptions(id);
-            const activeUsers = subscriptions.map((sub) => sub.user);
-            res.status(200).json(activeUsers);
+
+            const activeUsers = await Promise.all(
+                subscriptions.map(async (sub) => {
+                    const user = await User.findById(sub.user);
+                    return {
+                        _id: user._id,
+                        email: user.email,
+                        name: user.name,
+                        isAdmin: community.admins.some((adminId) => adminId.equals(user._id)), // Check if the user is an admin
+                    };
+                })
+            );
+
+            const adminUsers = await Promise.all(
+                community.admins.map(async (adminId) => {
+                    const admin = await User.findById(adminId);
+                    return {
+                        _id: admin._id,
+                        email: admin.email,
+                        name: admin.name,
+                        isAdmin: true,
+                    };
+                })
+            );
+
+            const combinedUsers = [...activeUsers];
+            adminUsers.forEach((admin) => {
+                if (!combinedUsers.some((user) => user._id.equals(admin._id))) {
+                    combinedUsers.push(admin);
+                }
+            });
+
+            res.status(200).json(combinedUsers);
         } catch (error) {
             console.error('Error fetching active users:', error);
             res.status(500).json({ message: 'Error fetching active users', error: error.message });
         }
     }
+
 
     async getCommunitySubscriptions(req, res) {
 
@@ -148,4 +183,5 @@ export class CommunityController {
             res.status(500).send({ message: 'Error fetching community subscriptions', error: error.message });
         }
     }
+
 }
