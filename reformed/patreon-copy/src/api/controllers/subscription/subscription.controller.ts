@@ -46,15 +46,23 @@ export class SubscriptionController {
     }
 
     async createSubscription(req: Request, res: Response) {
-        const { userId, communityId, months } = req.body;
+        const { email, communityId, months } = req.body;
 
         try {
+            // Retrieve user by email
+            const user = await userService.getByEmail(email);
+            if (!user) {
+                throw new ApiError('not found', `User with email ${email} not found`, 404);
+            }
+
+            // Calculate subscription dates
             const startDate = new Date();
             const endDate = new Date();
             endDate.setMonth(startDate.getMonth() + months);
 
+            // Create a new subscription
             const newSubscription = new Subscription({
-                user: userId,
+                user: user._id, // Use the user's ID from the retrieved user
                 community: communityId,
                 status: SubscriptionStatus.active,
                 startedAt: startDate,
@@ -65,9 +73,11 @@ export class SubscriptionController {
 
             res.status(201).send(newSubscription);
         } catch (error) {
-            res.status(500).send({ message: "Error creating subscription", error });
+            console.error('Error in createSubscription:', error); // Log the error for debugging
+            res.status(500).send({ message: 'Error creating subscription', error });
         }
     }
+
 
 
     async checkAccess(req: Request, res: Response) {

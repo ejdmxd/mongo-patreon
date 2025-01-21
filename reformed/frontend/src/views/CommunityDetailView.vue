@@ -27,7 +27,7 @@ const subscribe = async () => {
 
   try {
     console.log("Sending subscription request", {
-      userId: auth.state.user.id,
+      email: auth.getEmail(),
       communityId: route.params.id,
       months: months.value,
     });
@@ -35,7 +35,7 @@ const subscribe = async () => {
     await auth.authorizedRequest(config.backendUrl + "/subscriptions", {
       method: "POST",
       data: {
-        userId: auth.state.user.id,
+        email: auth.getEmail(),
         communityId: route.params.id,
         months: months.value,
       },
