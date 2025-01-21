@@ -5,6 +5,8 @@ import { useRoute } from "vue-router";
 import config from "@/config";
 import PostForm from "@/components/PostForm.vue";
 
+console.log("CommunityDetail component loaded"); // Log when the component is loaded
+
 const route = useRoute();
 const auth = useAuth();
 const community = ref(null);
@@ -13,17 +15,23 @@ const error = ref(null);
 const hasAccess = ref(false); // Track if the user has access
 const showSubscriptionForm = ref(false); // Show subscription form if no access
 
-
 // Subscription logic
 const months = ref(1); // Default subscription duration
 const isSubscribing = ref(false);
 const subscriptionError = ref(null);
 
 const subscribe = async () => {
+  console.log("Subscribe function called");
   isSubscribing.value = true;
   subscriptionError.value = null;
 
   try {
+    console.log("Sending subscription request", {
+      userId: auth.state.user.id,
+      communityId: route.params.id,
+      months: months.value,
+    });
+
     await auth.authorizedRequest(config.backendUrl + "/subscriptions", {
       method: "POST",
       data: {
@@ -32,6 +40,8 @@ const subscribe = async () => {
         months: months.value,
       },
     });
+
+    console.log("Subscription successful");
     alert("Subscription successful!");
     showSubscriptionForm.value = false; // Hide form after subscription
     await checkAccess(); // Re-check access after subscribing
@@ -43,48 +53,65 @@ const subscribe = async () => {
   }
 };
 
-
 // Check if the logged-in user is an admin based on email
 const isAdmin = computed(() => {
+  console.log("Checking if user is admin");
   if (!community.value || !auth.state.user) return false;
   const userEmail = auth.getEmail(); // Get logged-in user's email
-  return community.value.admins.some((admin) => admin.email === userEmail); // Compare emails
+  const adminCheck = community.value.admins.some((admin) => admin.email === userEmail);
+  console.log("Admin check result:", adminCheck);
+  return adminCheck; // Compare emails
 });
 
 // Check access to the community
 const checkAccess = async () => {
+  console.log("checkAccess function called");
+
   try {
-    if (isAdmin) {
+    if (isAdmin.value) {
+      console.log("User is an admin, granting access");
       hasAccess.value = true;
       return;
     }
-      const response = await auth.authorizedRequest(config.backendUrl + "/check-access", {
-        method: "POST",
-        data: {
-          userId: auth.state.user.id,
-          communityId: route.params.id,
-        },
-      });
 
-      hasAccess.value = response.hasAccess;
+    console.log("Sending check-access request", {
+      userId: auth.state.user.id,
+      communityId: route.params.id,
+    });
+
+    const response = await auth.authorizedRequest(config.backendUrl + "/check-access", {
+      method: "POST",
+      data: {
+        userId: auth.state.user.id,
+        communityId: route.params.id,
+      },
+    });
+
+    console.log("Check-access response:", response);
+    hasAccess.value = response.hasAccess;
   } catch (err) {
     console.error("Error checking access:", err);
     error.value = "Failed to check access.";
   }
 };
 
-
 onMounted(async () => {
+  console.log("onMounted lifecycle hook triggered");
+
   try {
     await checkAccess(); // Check if the user has access
 
     if (!hasAccess.value) {
+      console.log("User does not have access, showing subscription form");
       showSubscriptionForm.value = true; // Show subscription form if no access
       return;
     }
 
-    // Fetch community details if the user has access
+    console.log("Fetching community details for ID:", route.params.id);
+
     const response = await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}`);
+    console.log("Community details fetched:", response);
+
     community.value = response;
   } catch (err) {
     console.error("Error fetching community details:", err);
@@ -93,8 +120,8 @@ onMounted(async () => {
     loading.value = false;
   }
 });
-
 </script>
+
 
 <template>
   <div class="community-detail">

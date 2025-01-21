@@ -69,8 +69,14 @@ export class SubscriptionController {
     }
 
 
-    async checkAccess (req: Request, res: Response) {
+    async checkAccess(req: Request, res: Response) {
+        console.log("Request body:", req.body); // Debug log
+
         const { userId, communityId } = req.body;
+
+        if (!userId || !communityId) {
+            return res.status(400).send({ message: "Missing userId or communityId" });
+        }
 
         try {
             const activeSubscription = await Subscription.findOne({
@@ -82,16 +88,18 @@ export class SubscriptionController {
             const community = await Community.findById(communityId);
 
             if (!community) {
-                throw new ApiError('not found', 'Community not found', 404)
+                throw new ApiError("not found", "Community not found", 404);
             }
 
             const isAdmin = community.admins.some((admin) => admin.equals(userId));
 
             res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
         } catch (error) {
+            console.error("Error in checkAccess:", error); // Debug log
             res.status(500).send({ message: "Error checking access", error });
         }
-    };
+    }
+
 
 
 
