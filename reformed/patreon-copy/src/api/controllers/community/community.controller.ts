@@ -222,8 +222,10 @@ export class CommunityController {
             res.status(500).send({ message: 'Error fetching community subscriptions', error: error.message });
         }
     }
+
     async deletePost(req: Request, res: Response) {
-        const { id, postId } = req.params;
+        const { id } = req.params;
+        const { index } = req.body;
 
         const community = await Community.findById(id);
         if (!community) {
@@ -233,19 +235,19 @@ export class CommunityController {
         const loggedInUserEmail = res.locals.oauth?.token?.user?.email;
         const user = await userService.getByEmail(loggedInUserEmail);
         if (!user || !community.admins.includes(user._id)) {
-            throw new ApiError('Unauthorized', 'Only admins can update group details.', 403);
+            throw new ApiError('Not authorized', 'Only admins can delete posts.', 403);
         }
 
-        const postIndex = community.posts.findIndex((post) => post._id.equals(postId));
-        if (postIndex === -1) {
-            throw new ApiError('not found', 'Post not found.', 403);
+        if (index < 0 || index >= community.posts.length) {
+            throw new ApiError('invalid index', 'Invalid post index', 400);
         }
 
-        community.posts.splice(postIndex, 1);
+        community.posts.splice(index, 1);
         await community.save();
 
         res.status(200).send({ message: "Post deleted successfully." });
     }
+
 
     async updateGroupDetails(req: Request, res: Response) {
         const { id } = req.params; // Community ID

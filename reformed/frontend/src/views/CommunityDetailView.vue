@@ -17,9 +17,9 @@ const error = ref(null);
 const hasAccess = ref(false);
 const showSubscriptionForm = ref(false);
 
-const showDeletePostDialog = ref(false);
+let showDeletePostDialog = ref(false);
 const showDeleteGroupDialog = ref(false);
-const selectedPostId = ref(null);
+const selectedPostIndex = ref<number>(-1);
 
 const showModal = ref(false);
 const activeSubscribers = ref([]);
@@ -28,6 +28,17 @@ const subscriberCount = computed(() => activeSubscribers.value.length);
 const months = ref(1);
 const isSubscribing = ref(false);
 const subscriptionError = ref(null);
+
+const onClick = (index: number) => {
+  selectedPostIndex.value = index;
+  showDeletePostDialog.value = true;
+};
+
+const onClose = () => {
+  showDeletePostDialog.value = false;
+  selectedPostIndex.value = -1;
+
+};
 
 const subscribe = async () => {
   console.log("Subscribe function called");
@@ -62,6 +73,31 @@ const subscribe = async () => {
   }
 };
 
+const deletePost = async () => {
+  if (selectedPostIndex.value === -1) {
+    console.error("No post selected for deletion.");
+    return;
+  }
+
+  try {
+    const response = await auth.authorizedRequest(
+        `${config.backendUrl}/communities/${route.params.id}/posts`,
+        {
+          method: "DELETE",
+          data: { index: selectedPostIndex.value },
+        }
+    );
+
+    alert("Post deleted successfully.");
+
+    community.value.posts.splice(selectedPostIndex.value, 1);
+  } catch (err) {
+    console.error("Error deleting post:", err);
+  } finally {
+    showDeletePostDialog.value = false;
+    selectedPostIndex.value = -1;
+  }
+};
 
 const fetchActiveSubscribers = async () => {
   try {
@@ -76,24 +112,7 @@ const fetchActiveSubscribers = async () => {
   }
 };
 
-const deletePost = async () => {
-  try {
-    await auth.authorizedRequest(
-        `${config.backendUrl}/communities/${route.params.id}/posts/${selectedPostId.value}`,
-        { method: "DELETE" }
-    );
 
-    alert("Post deleted successfully.");
-
-    const response = await auth.authorizedRequest(config.backendUrl + `/communities/${route.params.id}`);
-    community.value = response;
-
-  } catch (err) {
-    console.error("Error deleting post:", err);
-  } finally {
-    showDeletePostDialog.value = false;
-  }
-};
 
 const deleteGroup = async () => {
   try {
@@ -266,7 +285,7 @@ onMounted(async () => {
       <!-- List of Posts -->
       <h2>Posts</h2>
       <ul>
-        <li v-for="post in community.posts" :key="post._id">
+        <li v-for="(post, index) in community.posts" :key="index">
           <p>{{ post.content.text }}</p>
           <img
               v-for="media in post.content.media"
@@ -275,12 +294,10 @@ onMounted(async () => {
               alt="Post Media"
               class="post-media"
           />
+          <!-- Delete Post Button -->
           <button
               v-if="isAdmin"
-              @click="
-              selectedPostId.value = post._id;
-              showDeletePostDialog = true;
-            "
+              @click="onClick(index)"
               class="delete-post-button"
           >
             Delete Post
@@ -288,11 +305,12 @@ onMounted(async () => {
         </li>
       </ul>
 
+
       <ConfirmationDialog
           :visible="showDeletePostDialog"
           message="Are you sure you want to delete this post?"
           @confirm="deletePost"
-          @close="showDeletePostDialog = false"
+          @close="onClose"
       />
       <ConfirmationDialog
           :visible="showDeleteGroupDialog"
