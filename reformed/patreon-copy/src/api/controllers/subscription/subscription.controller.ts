@@ -9,6 +9,7 @@ import {communityService} from "../../../business/community.service";
 import {ApiError} from "../../../types/api.error";
 import {ObjectId} from "mongodb";
 import {Subscription, SubscriptionStatus} from "../../../persistence/models/subscription.model";
+import {userService} from "../../../business/user.service";
 
 export class SubscriptionController {
     async joinCommunity(req: Request, res: Response) {
@@ -70,35 +71,41 @@ export class SubscriptionController {
 
 
     async checkAccess(req: Request, res: Response) {
-        console.log("Request body:", req.body); // Debug log
+        const { email, communityId } = req.body;
 
-        const { userId, communityId } = req.body;
-
-        if (!userId || !communityId) {
-            return res.status(400).send({ message: "Missing userId or communityId" });
+        if (!email || !communityId) {
+            throw new ApiError("errorick",'Missing email or communityId', 404);
         }
 
         try {
+            // Find user by email
+            const user = await userService.getByEmail(email);
+            if (!user) {
+                throw new ApiError("not found", `User with email ${email} not found`, 404);
+            }
+
+            // Check for active subscription
             const activeSubscription = await Subscription.findOne({
-                user: userId,
+                user: user._id, // Use user's ID from database
                 community: communityId,
                 status: SubscriptionStatus.active,
             });
 
+            // Check if user is an admin of the community
             const community = await Community.findById(communityId);
-
             if (!community) {
                 throw new ApiError("not found", "Community not found", 404);
             }
 
-            const isAdmin = community.admins.some((admin) => admin.equals(userId));
+            const isAdmin = community.admins.some((admin) => admin.equals(user._id));
 
             res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
         } catch (error) {
-            console.error("Error in checkAccess:", error); // Debug log
+            console.error("Error in checkAccess:", error);
             res.status(500).send({ message: "Error checking access", error });
         }
     }
+
 
 
 

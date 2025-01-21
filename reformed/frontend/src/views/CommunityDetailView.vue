@@ -75,14 +75,14 @@ const checkAccess = async () => {
     }
 
     console.log("Sending check-access request", {
-      userId: auth.state.user.id,
+      email: auth.getEmail(),
       communityId: route.params.id,
     });
 
     const response = await auth.authorizedRequest(config.backendUrl + "/check-access", {
       method: "POST",
       data: {
-        userId: auth.state.user.id,
+        email: auth.getEmail(),
         communityId: route.params.id,
       },
     });
