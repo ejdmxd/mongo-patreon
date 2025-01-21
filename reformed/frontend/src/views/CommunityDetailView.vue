@@ -4,6 +4,7 @@ import { useAuth } from "@/composables/useAuth";
 import { useRoute } from "vue-router";
 import config from "@/config";
 import PostForm from "@/components/PostForm.vue";
+import ModalUsers from "@/components/ModalUsers.vue";
 
 console.log("CommunityDetail component loaded"); // Log when the component is loaded
 
@@ -14,6 +15,11 @@ const loading = ref(true);
 const error = ref(null);
 const hasAccess = ref(false); // Track if the user has access
 const showSubscriptionForm = ref(false); // Show subscription form if no access
+
+
+const showModal = ref(false);
+const activeSubscribers = ref([]);
+const subscriberCount = computed(() => activeSubscribers.value.length);
 
 // Subscription logic
 const months = ref(1); // Default subscription duration
@@ -52,6 +58,24 @@ const subscribe = async () => {
     isSubscribing.value = false;
   }
 };
+
+
+const fetchActiveSubscribers = async () => {
+  console.log("Fetching active subscribers...");
+
+  try {
+    const response = await auth.authorizedRequest(
+        `${config.backendUrl}/communities/users/${route.params.id}`
+    );
+    activeSubscribers.value = response;
+    console.log("Active subscribers fetched:", response);
+    showModal.value = true;
+  } catch (err) {
+    console.error("Error fetching active subscribers:", err);
+    alert("Failed to fetch active subscribers.");
+  }
+};
+
 
 // Check if the logged-in user is an admin based on email
 const isAdmin = computed(() => {
@@ -142,6 +166,8 @@ onMounted(async () => {
     <div v-else>
       <h1>{{ community.name }}</h1>
       <p>{{ community.description }}</p>
+      <!-- Button to view active subscribers -->
+      <button @click="fetchActiveSubscribers">View Active Subscribers</button>
 
       <!-- Allow admins to post -->
       <PostForm v-if="isAdmin" />
@@ -159,6 +185,15 @@ onMounted(async () => {
           <img v-for="media in post.content.media" :src="media" :key="media" alt="Post Media" />
         </li>
       </ul>
+      <ModalUsers :visible="showModal" @close="showModal = false">
+        <h3>Active Subscribers ({{ subscriberCount }})</h3>
+        <ul>
+          <li v-for="subscriber in activeSubscribers" :key="subscriber._id">
+            {{ subscriber.name }} ({{ subscriber.email }})
+          </li>
+        </ul>
+        <button @click="showModal = false">Close</button>
+      </ModalUsers>
     </div>
   </div>
 </template>
