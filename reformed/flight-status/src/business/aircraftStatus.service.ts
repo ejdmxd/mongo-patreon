@@ -1,6 +1,6 @@
-import {AircraftStatusCreateDto} from "../api/controllers/aircraftStatus/aircraftStatus.create.dto";
+import {AircraftStatusCreateDto, CommunityPostDto} from "../api/controllers/aircraftStatus/aircraftStatus.create.dto";
 import { ObjectId } from 'mongodb'
-import {AircraftStatus} from "../persistence/models/aircraftStatus.model";
+import {AircraftStatus, CommunityPost} from "../persistence/models/aircraftStatus.model";
 
 export const aircraftStatusService = {
 
@@ -13,6 +13,22 @@ export const aircraftStatusService = {
 
     async getLastStatus(aircraftId: string) {
         return AircraftStatus.findOne({ aircraftId }).sort({ timestamp: -1 })
+    },
+
+}
+
+
+export const communityPostService = {
+
+    async create(communityId: string, data: CommunityPostDto) {
+        const status = new CommunityPost(data)
+        status.aircraftId = new ObjectId(communityId)
+        status.timestamp = new Date()
+        return await status.save()
+    },
+
+    async getLastStatus(communityId: string) {
+        return CommunityPost.findOne({ communityId }).sort({ timestamp: -1 })
     },
 
 }

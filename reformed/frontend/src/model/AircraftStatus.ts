@@ -4,3 +4,9 @@ export interface AircraftStatus {
     longitude: number;
     timestamp: Date;
 }
+
+export interface NewPost {
+    author: string,
+    message: string
+    timestamp: Date;
+}

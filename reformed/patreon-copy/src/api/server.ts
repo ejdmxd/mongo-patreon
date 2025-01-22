@@ -8,8 +8,6 @@ import cors = require('cors');
 import {hasAnyRole, oAuthModel} from "../middleware/auth.middleware";
 import {SubscriptionController} from "./controllers/subscription/subscription.controller";
 import {CommunityController} from "./controllers/community/community.controller";
-import {Community} from "../persistence/models/community.model";
-import {Subscription, SubscriptionStatus} from "../persistence/models/subscription.model";
 const ExpresOAuthServer = require('@node-oauth/express-oauth-server');
 
 export const server = express()
@@ -26,7 +24,6 @@ const auth = new ExpresOAuthServer({ model: oAuthModel });
 // Middleware to parse JSON and URL-encoded data
 server.use(express.json());
 server.use(express.urlencoded({ extended: true }))
-
 
 // Homepage
 server.get('/', homepageController.homepage)
@@ -64,10 +61,13 @@ server.put('/communities/:id/details', [auth.authenticate()], communityControlle
 server.delete('/communities/:id', [auth.authenticate()], communityController.deleteGroup);
 server.delete('/communities/:id/posts', [auth.authenticate()], communityController.deletePost);
 
+
+
 const subscriptionController = new SubscriptionController();
 server.get('/subscriptions', subscriptionController.getAll);
 server.post("/check-access", subscriptionController.checkAccess);
 server.post("/subscriptions", subscriptionController.createSubscription);
+server.post('/subscriptions/user', [auth.authenticate()], subscriptionController.getUserCommunities);
 
-// Middleware: Error handling
+
 server.use(apiErrorHandler)

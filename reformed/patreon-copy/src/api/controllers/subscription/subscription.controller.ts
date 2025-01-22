@@ -12,38 +12,6 @@ import {Subscription, SubscriptionStatus} from "../../../persistence/models/subs
 import {userService} from "../../../business/user.service";
 
 export class SubscriptionController {
-    async joinCommunity(req: Request, res: Response) {
-        const { userId, communityId } = req.body;
-
-        // Fetch user and community
-        const user = await User.findById(userId);
-        const community = await Community.findById(communityId);
-
-        if (!user) {
-            throw new ApiError('not found', 'User not found', 404);
-        }
-
-        if (!community) {
-            throw new ApiError('not found', 'Community not found', 404);
-        }
-
-        // Check if the user is an admin
-        const isAdmin = community.admins.includes(user._id);
-
-        // Check if the user has an active subscription
-        const activeSubscription = await Subscription.findOne({
-            user: user._id,
-            community: community._id,
-            status: SubscriptionStatus.active,
-        });
-
-        if (isAdmin || activeSubscription) {
-            return res.status(200).send({ message: "User already has access to the community." });
-        }
-
-        // If no access, prompt for subscription
-        return res.status(403).send({ message: "Subscription required to join this community." });
-    }
 
     async createSubscription(req: Request, res: Response) {
         const { email, communityId, months } = req.body;
@@ -88,20 +56,17 @@ export class SubscriptionController {
         }
 
         try {
-            // Find user by email
             const user = await userService.getByEmail(email);
             if (!user) {
                 throw new ApiError("not found", `User with email ${email} not found`, 404);
             }
 
-            // Check for active subscription
             const activeSubscription = await Subscription.findOne({
                 user: user._id, // Use user's ID from database
                 community: communityId,
                 status: SubscriptionStatus.active,
             });
 
-            // Check if user is an admin of the community
             const community = await Community.findById(communityId);
             if (!community) {
                 throw new ApiError("not found", "Community not found", 404);
@@ -113,6 +78,46 @@ export class SubscriptionController {
         } catch (error) {
             console.error("Error in checkAccess:", error);
             res.status(500).send({ message: "Error checking access", error });
+        }
+    }
+
+
+    async getUserCommunities(req: Request, res: Response) {
+        const { email } = req.body;
+
+        if (!email) {
+            throw new ApiError("errorick",'Email is required', 400);
+        }
+
+        try {
+            const user = await userService.getByEmail(email);
+            if (!user) {
+                throw new ApiError('not found', `User with email ${email} not found`, 404);
+            }
+
+            const adminCommunities = await Community.find({
+                admins: user._id,
+            }).select('_id name description');
+
+            const subscribedCommunities = await Subscription.find({
+                user: user._id,
+                status: SubscriptionStatus.active,
+                expiresAt: { $gt: new Date() },
+            })
+                .populate('community', '_id name description')
+                .select('community');
+
+            const subscribedCommunityDetails = subscribedCommunities.map((sub) => sub.community);
+
+            const allCommunities = [...adminCommunities, ...subscribedCommunityDetails];
+            const uniqueCommunities = Array.from(
+                new Map(allCommunities.map((c) => [c._id.toString(), c])).values()
+            );
+
+            res.status(200).send(uniqueCommunities);
+        } catch (error) {
+            console.error('Error fetching user communities:', error);
+            res.status(500).send({ message: 'Error fetching user communities', error });
         }
     }
 

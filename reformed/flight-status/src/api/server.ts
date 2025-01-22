@@ -1,5 +1,8 @@
 import {homepageController} from "./controllers/homepage/homepage.controller";
-import {AircraftStatusController} from "./controllers/aircraftStatus/aircraftStatus.controller";
+import {
+    AircraftStatusController,
+    CommunityPostController
+} from "./controllers/aircraftStatus/aircraftStatus.controller";
 import {apiErrorHandler} from "../middleware/error.middleware";
 import express = require('express');
 import cors = require('cors');
@@ -25,7 +28,9 @@ server.get('/', homepageController.homepage)
 
 // Aircraft location
 const aircraftLocationController = new AircraftStatusController() // predelat controllery na objekt misto tridy
+const communityPostController = new CommunityPostController()
 server.post('/aircrafts/:id/status', aircraftLocationController.create)
+server.post('/community/:id/post', aircraftLocationController.create)
 
 // Warning
 const warningController = new WarningController()

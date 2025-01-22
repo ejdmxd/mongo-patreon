@@ -1,4 +1,4 @@
-import {Max, Min} from "class-validator";
+import {Max, Min, IsNotEmpty} from "class-validator";
 
 export class AircraftStatusCreateDto {
 
@@ -9,5 +9,17 @@ export class AircraftStatusCreateDto {
     @Min(-180)
     @Max(180)
     longitude: number;
+
+}
+
+
+
+export class CommunityPostDto {
+
+    @IsNotEmpty()
+    author: string;
+
+    @IsNotEmpty()
+    message: string;
 
 }

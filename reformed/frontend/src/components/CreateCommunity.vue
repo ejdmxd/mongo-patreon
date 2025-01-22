@@ -15,7 +15,7 @@
 
 <script>
 import { ref } from 'vue';
-import {createCommunity} from "@/services/communityService.ts"; // Import service function
+import {createCommunity} from "@/services/communityService.ts";
 
 export default {
   setup() {

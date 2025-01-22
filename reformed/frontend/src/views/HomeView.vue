@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {type Aircraft} from "@/model/Aircraft";
-import {onMounted, ref} from "vue";
+import {computed, onMounted, ref} from "vue";
 import config from "@/config";
 import {useStatusService} from "@/composables/useStatusService";
 import type {AircraftStatus} from "@/model/AircraftStatus";
@@ -8,15 +8,44 @@ import {useAuth} from "@/composables/useAuth";
 import CommunityList from "@/components/CommunityList.vue";
 
 
-
 const aircrafts = ref<Array<Aircraft>>([])
 const statuses = ref<Map<string, AircraftStatus>>(new Map())
 const statusService = useStatusService()
-const auth = useAuth()
 
 async function fetchData() {
   const response = await auth.authorizedRequest(config.backendUrl + "/aircrafts")
   aircrafts.value = response
+}
+
+const auth = useAuth();
+const allCommunities = ref([]);
+const userCommunities = ref([]);
+
+const otherCommunities = computed(() => {
+  const userCommunityIds = new Set(userCommunities.value.map((c: any) => c._id));
+  return allCommunities.value.filter((community: any) => !userCommunityIds.has(community._id));
+});
+
+
+async function fetchUserCommunities() {
+  try {
+    const response = await auth.authorizedRequest(config.backendUrl + "/subscriptions/user", {
+      method: "POST",
+      data: { email: auth.getEmail() },
+    });
+    userCommunities.value = response;
+  } catch (error) {
+    console.error("Error fetching user's communities:", error);
+  }
+}
+
+async function fetchAllCommunities() {
+  try {
+    const response = await auth.authorizedRequest(config.backendUrl + "/communities");
+    allCommunities.value = response;
+  } catch (error) {
+    console.error("Error fetching all communities:", error);
+  }
 }
 
 function processStatus(status: AircraftStatus) {
@@ -25,6 +54,8 @@ function processStatus(status: AircraftStatus) {
 }
 
 onMounted(async () => {
+  await fetchUserCommunities();
+  await fetchAllCommunities();
   await fetchData()
   await statusService.init()
   aircrafts.value.forEach(aircraft => {
@@ -35,15 +66,8 @@ onMounted(async () => {
 
 <template>
   <main>
-    <CommunityList></CommunityList>
     <div class="community-list">
-      <ul>
-        <li v-for="community in communities" :key="community._id">
-          <RouterLink :to="{ name: 'community-detail', params: { id: community._id } }">
-            {{ community.name }}
-          </RouterLink>
-        </li>
-      </ul>
+      <CommunityList :userCommunities="userCommunities" :otherCommunities="otherCommunities" />
     </div>
     <h1>Aircrafts</h1>
     <div v-for="aircraft in aircrafts" :key="aircraft.name">
