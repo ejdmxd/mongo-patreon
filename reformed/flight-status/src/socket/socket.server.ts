@@ -22,9 +22,29 @@ export const socketServer = {
 
             sockets[socket.id] = socket
 
-            socket.on('message', (message: string) => console.log('Socket.io: Received message', message))
-            socket.on('subscribeToAircraft', (aircraftId: string) => this.subscribeToAircraft(socket.id, aircraftId))
-            socket.on('disconnect', () => console.log('Socket.io: User ' + socket.id + ' disconnected'))
+            socket.on('message', (message: string) =>
+                console.log('Socket.io: Received message', message)
+            )
+
+            socket.on('subscribeToAircraft', (aircraftId: string) =>
+                this.subscribeToAircraft(socket.id, aircraftId)
+            )
+
+            socket.on('subscribeToCommunity', (communityId: string) =>
+                this.subscribeToCommunity(socket.id, communityId)
+            )
+
+            socket.on('communityPost', (data: { communityId: string, author: string, message: string }) => {
+                console.log('Received community post for community:', data.communityId, data);
+                this.sendCommunityPostToSubscribers(data.communityId, {
+                    author: data.author,
+                    message: data.message
+                });
+            })
+
+            socket.on('disconnect', () =>
+                console.log('Socket.io: User ' + socket.id + ' disconnected')
+            )
         });
 
         console.log('Socket.io: Initialized')
@@ -80,7 +100,7 @@ export const socketServer = {
         communitySubscriptions.get(communityId).push(socketId);
     },
 
-    sendCommunityPostToSubscribers(communityId: string, post: any) {
+    sendCommunityPostToSubscribers(communityId: string, post: { author: string, message: string }) {
         console.log('Socket.io: Broadcasting community post for community ' + communityId, post);
 
         communitySubscriptions.get(communityId)?.forEach(socketId =>

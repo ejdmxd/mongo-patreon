@@ -6,6 +6,7 @@ import {useStatusService} from "@/composables/useStatusService";
 import type {AircraftStatus} from "@/model/AircraftStatus";
 import {useAuth} from "@/composables/useAuth";
 import CommunityList from "@/components/CommunityList.vue";
+import {socketStore} from "@/composables/socketStore.ts";
 
 
 const aircrafts = ref<Array<Aircraft>>([])
@@ -58,7 +59,8 @@ function processStatus(status: AircraftStatus) {
 
 const notifications = ref<Array<{author: string, message: string}>>([]);
 
-function handleNewPost(post: any) {
+function handleNewPost(post: { author: string, message: string }) {
+  console.log('Received new community post:', post);
   notifications.value.unshift({
     author: post.author,
     message: post.message
@@ -69,7 +71,7 @@ onMounted(async () => {
   await fetchUserCommunities();
   await fetchAllCommunities();
   await fetchData();
-  await statusService.init();
+  await socketStore.init()
 
   // Subscribe to aircraft updates
   aircrafts.value.forEach(aircraft => {
@@ -78,6 +80,12 @@ onMounted(async () => {
 
   // Subscribe to community updates
   userCommunities.value.forEach(community => {
+    statusService.subscribeToCommunity(community._id, handleNewPost);
+  });
+
+  console.log('User Communities:', userCommunities.value);
+  userCommunities.value.forEach(community => {
+    console.log('Subscribing to community:', community._id);
     statusService.subscribeToCommunity(community._id, handleNewPost);
   });
 })

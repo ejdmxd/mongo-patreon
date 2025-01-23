@@ -27,13 +27,14 @@
 </template>
 
 <script>
-import { ref } from "vue";
+import {inject, ref} from "vue";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {useAuth} from "@/composables/useAuth.ts";
 import {storage} from "@/firebase/firebase.ts";
 import config from "@/config";
 import {useRoute} from "vue-router";
 import {useStatusService} from "@/composables/useStatusService.ts";
+import {socketStore} from "@/composables/socketStore.ts";
 
 
 export default {
@@ -44,6 +45,7 @@ export default {
     },
   },
   setup(props) {
+    const statusService = useStatusService()
     const route = useRoute();
     const auth = useAuth()
     const postText = ref("");
@@ -86,11 +88,9 @@ export default {
             }
         );
 
-        useStatusService().sendCommunityPost(route.params.id, {
+        socketStore.getService().sendCommunityPost(route.params.id ?? "nevim", {
           author: auth.getEmail(),
-          message: postText.value,
-          mediaUrl: uploadedImageUrl.value || null,
-          timestamp: new Date().toISOString()
+          message: postText.value
         });
 
         console.log("Příspěvek byl přidán:", response.data);

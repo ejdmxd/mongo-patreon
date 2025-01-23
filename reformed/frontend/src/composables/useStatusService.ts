@@ -35,11 +35,12 @@ export function useStatusService() {
     }
 
 
-    function sendCommunityPost(communityId: string, postData: any) {
+    function sendCommunityPost(communityId: string, postData: { author: string, message: string }) {
         console.log('Socket.io: Sending community post', postData);
         socket?.emit('communityPost', {
             communityId,
-            post: postData
+            author: postData.author,
+            message: postData.message
         });
     }
 
