@@ -1,30 +1,157 @@
 <template>
-  <div>
-    <form @submit.prevent="handleSubmit">
-      <label for="fileInput">Vyberte obrázek:</label>
-      <input
-          id="fileInput"
-          type="file"
-          @change="handleFileChange"
-          accept="image/*"
-          :disabled="isUploading"
-      />
-      <div v-if="isUploading">Nahrávání obrázku...</div>
-      <div v-if="uploadError" class="error">{{ uploadError }}</div>
+  <div class="post-form-container">
+    <form @submit.prevent="handleSubmit" class="post-form">
+      <div class="form-group">
+        <label for="postText">Create Post</label>
+        <textarea
+            id="postText"
+            v-model="postText"
+            placeholder="What's on your mind?"
+            class="input-rounded"
+        ></textarea>
+      </div>
 
-      <label for="postText">Text příspěvku:</label>
-      <textarea
-          id="postText"
-          v-model="postText"
-          placeholder="Zadejte text příspěvku"
-      ></textarea>
+      <div class="form-group">
+        <label for="fileInput" class="file-input-label">
+          <span class="icon">📷</span>
+          Add Photo
+        </label>
+        <input
+            id="fileInput"
+            type="file"
+            @change="handleFileChange"
+            accept="image/*"
+            :disabled="isUploading"
+            class="file-input"
+        />
+      </div>
 
-      <button type="submit" :disabled="isUploading || !postText.trim()">
-        Přidat příspěvek
+      <div v-if="isUploading" class="status-message">
+        <div class="loader"></div>
+        Uploading image...
+      </div>
+
+      <div v-if="uploadError" class="error-message">
+        <span class="icon">!</span>
+        {{ uploadError }}
+      </div>
+
+      <button
+          type="submit"
+          class="btn btn-primary"
+          :disabled="isUploading || !postText.trim()"
+      >
+        Post
       </button>
     </form>
   </div>
 </template>
+
+<style scoped>
+.post-form-container {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.post-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-rounded {
+  width: 100%;
+  min-height: 100px;
+  padding: 1rem;
+  border: 1px solid #cfd9de;
+  border-radius: 16px;
+  font-size: 1rem;
+  resize: vertical;
+}
+
+.file-input-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  background: #e8f5fd;
+  color: #1da1f2;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.file-input-label:hover {
+  background: #d8eefb;
+}
+
+.file-input {
+  display: none;
+}
+
+.status-message {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #536471;
+}
+
+.error-message {
+  padding: 1rem;
+  background: #fef2f2;
+  color: #dc2626;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+}
+
+.loader {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #eee;
+  border-top-color: #1da1f2;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.btn {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: #1da1f2;
+  color: white;
+}
+
+.btn-primary:disabled {
+  background: #a5d0f5;
+  cursor: not-allowed;
+}
+
+.btn-primary:not(:disabled):hover {
+  background: #1991da;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+</style>
+
 
 <script>
 import {inject, ref} from "vue";
@@ -113,8 +240,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.error {
-  color: red;
-}
-</style>
+
