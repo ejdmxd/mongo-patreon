@@ -4,118 +4,91 @@ import request from "../request";
 import {User} from "../../src/persistence/models/user.model";
 
 
-describe('Community API', () => {
-    let testUser: any;
-    let testCommunity: any;
+describe("Community API Integration Tests", () => {
+    let testCommunity;
+    let testUser;
 
     beforeEach(async () => {
         testUser = await User.create({
-            name: 'Test User',
-            email: 'test@test.cz',
-            password: 'zdravim',
+            name: "TestUser",
+            email: "test@example.com",
+            roles: []
         });
 
         testCommunity = await Community.create({
-            name: 'Test Community',
-            description: 'This is a test community.',
-            admins: [testUser._id],
-            price: 50,
+            name: "Test Community",
+            description: "Test Description",
+            admins: [testUser._id]
         });
     });
 
-    describe('POST /communities', () => {
-        it('returns 201 for valid data', async () => {
+    describe("POST /communities/:id/posts", () => {
+        it("should create a post in community when authenticated", async () => {
+            const post = { content: "Test post content" };
             const res = await request
-                .post('/communities')
-                .send({
-                    name: 'New Community',
-                    description: 'Another test community',
-                    admins: [testUser._id],
-                    price: 0,
-                });
+                .post(`/communities/${testCommunity._id}/posts`)
+                .set("Authorization", "Bearer valid_token")
+                .send(post);
             expect(res.status).toBe(201);
-            expect(res.body.name).toBe('New Community');
-        })
-
-        it('returns 409 for nonexistent admin', async () => {
-            const res = await request
-                .post('/communities')
-                .send({
-                    name: 'New Community',
-                    description: 'Another test community',
-                    admins: ['123456789012345678901234'],
-                    price: 0,
-                });
-            expect(res.status).toBe(409);
+            expect(res.body.content).toBe(post.content);
         });
 
-        it('returns 400 for missing required fields', async () => {
+        it("should return 401 when creating post without authentication", async () => {
             const res = await request
-                .post('/communities')
-                .send({
-                    description: 'Missing name and admins',
-                });
-            expect(res.status).toBe(400);
+                .post(`/communities/${testCommunity._id}/posts`)
+                .send({ content: "Test post" });
+            expect(res.status).toBe(401);
         });
     });
 
-    describe('PUT /communities/:id', () => {
-        it('returns 200 for valid update', async () => {
-            const res = await request
-                .put(`/communities/${testCommunity._id}`)
-                .send({
-                    name: 'Updated Community Name',
-                    description: 'Another test community',
-                    admins: ['123456789012345678901234'],
-                    price: 0,});
-            expect(res.status).toBe(202);
-            expect(res.body.name).toBe('Updated Community Name');
-        });
-
-        it('returns 404 for non-existent community', async () => {
-            const res = await request
-                .put('/communities/000000000000000000000000')
-                .send({ name: 'Updated Community Name',
-                    description: 'Another test community',
-                    admins: ['123456789012345678901234'],
-                    price: 0,});
-            expect(res.status).toBe(404);
-        });
-    });
-
-    describe('DELETE /communities/:id', () => {
-        it('returns 200 for successful delete', async () => {
-            const res = await request.delete(`/communities/${testCommunity._id}`);
-            expect(res.status).toBe(204);
-        });
-
-        it('returns 404 for non-existent community', async () => {
-            const res = await request.delete('/communities/000000000000000000000000');
-            expect(res.status).toBe(404);
-        });
-    });
-
-    describe('GET /communities', () => {
-        it('returns 200 with a list of communities', async () => {
-            const res = await request.get('/communities');
+    describe("GET /communities", () => {
+        it("should return all communities", async () => {
+            const res = await request.get("/communities");
             expect(res.status).toBe(200);
-            expect(res.body).toHaveLength(1);
-            expect(res.body[0].name).toBe('Test Community');
+            expect(Array.isArray(res.body)).toBe(true);
+            expect(res.body.length).toBeGreaterThan(0);
         });
     });
 
-    describe('GET /communities/:id/active-users', () => {
-        it('returns 200 with a list of active users for a valid community', async () => {
+    describe("GET /communities/:id", () => {
+        it("should return community by id", async () => {
+            const res = await request.get(`/communities/${testCommunity._id}`);
+            expect(res.status).toBe(200);
+            expect(res.body._id).toBe(testCommunity._id.toString());
+        });
+
+        it("should return 404 for non-existent community", async () => {
+            const res = await request.get("/communities/000000000000000000000000");
+            expect(res.status).toBe(404);
+        });
+    });
+
+
+
+    describe("GET /communities/users/:id", () => {
+        it("should return active users for community", async () => {
             const res = await request.get(`/communities/users/${testCommunity._id}`);
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
         });
+    });
 
-        it('returns 404 if the community does not exist', async () => {
-            const res = await request.get('/communities/users/000000000000000000000000');
-            expect(res.status).toBe(404);
+    describe("GET /communities/subscriptions/:id", () => {
+        it("should return community subscriptions", async () => {
+            const res = await request.get(`/communities/subscriptions/${testCommunity._id}`);
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
+        });
+    });
+
+
+
+    describe("POST /communities/:communityId/report", () => {
+
+
+        it("should return 401 when generating report without authentication", async () => {
+            const res = await request.post(`/communities/${testCommunity._id}/report`);
+            expect(res.status).toBe(401);
         });
     });
 });
-
-

@@ -38,8 +38,15 @@ export class SubscriptionController {
 
             res.status(201).send(newSubscription);
         } catch (error) {
-            console.error('Error in createSubscription:', error);
-            res.status(500).send({ message: 'Error creating subscription', error });
+            if (error instanceof ApiError) {
+                res.status(error.statusCode).send({
+                    message: error.message,
+                    name: error.name
+                });
+            } else {
+                console.error('Error in create subsctiprion:', error);
+                res.status(500).send({ message: 'Error in create subsctiprion', error });
+            }
         }
     }
 
@@ -72,8 +79,15 @@ export class SubscriptionController {
 
             res.status(200).send({ hasAccess: !!activeSubscription || isAdmin });
         } catch (error) {
-            console.error("Error in checkAccess:", error);
-            res.status(500).send({ message: "Error checking access", error });
+            if (error instanceof ApiError) {
+                res.status(error.statusCode).send({
+                    message: error.message,
+                    name: error.name
+                });
+            } else {
+                console.error('Error in check access:', error);
+                res.status(500).send({ message: 'Error in check access', error });
+            }
         }
     }
 
@@ -112,8 +126,15 @@ export class SubscriptionController {
 
             res.status(200).send(uniqueCommunities);
         } catch (error) {
-            console.error('Error fetching user communities:', error);
-            res.status(500).send({ message: 'Error fetching user communities', error });
+            if (error instanceof ApiError) {
+                res.status(error.statusCode).send({
+                    message: error.message,
+                    name: error.name
+                });
+            } else {
+                console.error('Error fetching communities:', error);
+                res.status(500).send({ message: 'Error fetching communities', error });
+            }
         }
     }
 
