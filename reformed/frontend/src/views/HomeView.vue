@@ -55,17 +55,6 @@ function processStatus(status: AircraftStatus) {
 
 
 
-
-const notifications = ref<Array<{author: string, message: string}>>([]);
-
-function handleNewPost(post: { author: string, message: string }) {
-  console.log('Received new community post:', post);
-  notifications.value.unshift({
-    author: post.author,
-    message: post.message
-  });
-}
-
 onMounted(async () => {
   await fetchUserCommunities();
   await fetchAllCommunities();
@@ -80,6 +69,8 @@ onMounted(async () => {
     socketStore.subscribeToCommunity(community._id);
   });
 })
+
+
 </script>
 
 <template>
