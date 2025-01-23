@@ -17,7 +17,7 @@ services:
     environment:
       - MONGO_URL=mongodb://mongo:27017/flight_control
       - CORS_ORIGIN=http://localhost:5002
-      - TICKET_SERVICE_URL=ticket_service:50051
+      - REPORT_SERVICE_URL=report_service:50051
       - KEYCLOAK_BASE_URL=http://keycloak:8080
       - KEYCLOAK_ISSUER_URL=http://localhost:8091
       - KEYCLOAK_REALM=PATREON-COPY
@@ -39,7 +39,7 @@ services:
         VITE_KEYCLOAK_CLIENT_ID: web-app
     ports:
       - "5002:4173"
-  ticket_service:
+  report_service:
     build:
       context: ticket-service
     networks:
