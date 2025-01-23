@@ -33,6 +33,7 @@ import {useAuth} from "@/composables/useAuth.ts";
 import {storage} from "@/firebase/firebase.ts";
 import config from "@/config";
 import {useRoute} from "vue-router";
+import {useStatusService} from "@/composables/useStatusService.ts";
 
 
 export default {
@@ -84,6 +85,14 @@ export default {
               }
             }
         );
+
+        useStatusService().sendCommunityPost(route.params.id, {
+          author: auth.getEmail(),
+          message: postText.value,
+          mediaUrl: uploadedImageUrl.value || null,
+          timestamp: new Date().toISOString()
+        });
+
         console.log("Příspěvek byl přidán:", response.data);
         postText.value = "";
         uploadedImageUrl.value = "";

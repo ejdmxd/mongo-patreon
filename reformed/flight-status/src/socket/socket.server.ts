@@ -6,6 +6,7 @@ import {WarningCreateDto} from "../api/controllers/warning/warning.create.dto";
 let sockets = {}
 let io = null
 let subscriptions: Map<string, Array<string>> = new Map();
+let communitySubscriptions: Map<string, Array<string>> = new Map();
 
 export const socketServer = {
 
@@ -54,6 +55,8 @@ export const socketServer = {
         subscriptions.get(aircraftId).push(socketId)
     },
 
+
+
     sendAircraftStatusToSubscribers(aircraftId: string, data: any) {
         console.log('Socket.io: Broadcasting aircraft status for aircraft ' + aircraftId, data)
 
@@ -67,4 +70,21 @@ export const socketServer = {
         io.emit('warning', warning)
     },
 
+    subscribeToCommunity(socketId: string, communityId: string) {
+        console.log('Socket.io: User ' + socketId + ' subscribed to community ' + communityId);
+
+        if (!communitySubscriptions.has(communityId)) {
+            communitySubscriptions.set(communityId, []);
+        }
+
+        communitySubscriptions.get(communityId).push(socketId);
+    },
+
+    sendCommunityPostToSubscribers(communityId: string, post: any) {
+        console.log('Socket.io: Broadcasting community post for community ' + communityId, post);
+
+        communitySubscriptions.get(communityId)?.forEach(socketId =>
+            this.send(socketId, 'communityPost', post)
+        );
+    }
 }

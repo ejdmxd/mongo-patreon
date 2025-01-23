@@ -34,15 +34,24 @@ export function useStatusService() {
         socket?.emit('message', message);
     }
 
+
+    function sendCommunityPost(communityId: string, postData: any) {
+        console.log('Socket.io: Sending community post', postData);
+        socket?.emit('communityPost', {
+            communityId,
+            post: postData
+        });
+    }
+
     function subscribeToAircraftStatus(aircraftId: string, callback: (status: any) => void) {
         console.log('Socket.io: Subscribing to aircraft status for aircraft ' + aircraftId);
         socket?.on('aircraft', callback);
         socket?.emit('subscribeToAircraft', aircraftId);
     }
 
-    function subscribeToCommunity(communityId: string, callback: (status: any) => void) {
-        console.log('Socket.io: Subscribing to community for new posts ' + communityId);
-        socket?.on('community', callback);
+    function subscribeToCommunity(communityId: string, callback: (post: any) => void) {
+        console.log('Socket.io: Subscribing to community ' + communityId);
+        socket?.on('communityPost', callback);
         socket?.emit('subscribeToCommunity', communityId);
     }
 
@@ -55,6 +64,8 @@ export function useStatusService() {
         send,
         subscribeToAircraft: subscribeToAircraftStatus,
         disconnect,
+        subscribeToCommunity,
+        sendCommunityPost
     }
 
 }

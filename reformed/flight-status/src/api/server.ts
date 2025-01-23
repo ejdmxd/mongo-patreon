@@ -30,7 +30,10 @@ server.get('/', homepageController.homepage)
 const aircraftLocationController = new AircraftStatusController() // predelat controllery na objekt misto tridy
 const communityPostController = new CommunityPostController()
 server.post('/aircrafts/:id/status', aircraftLocationController.create)
-server.post('/community/:id/post', aircraftLocationController.create)
+server.post('/community/:id/post', (req, res, next) => {
+    console.log('[Community Post] Received new post for community:', req.params.id);
+    communityPostController.create(req, res).catch(next);
+});
 
 // Warning
 const warningController = new WarningController()

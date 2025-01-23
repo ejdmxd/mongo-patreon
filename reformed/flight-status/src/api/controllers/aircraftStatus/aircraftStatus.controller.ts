@@ -20,17 +20,15 @@ export class AircraftStatusController {
 
 }
 
-
 export class CommunityPostController {
-
     async create(req: Request, res: Response) {
-        const { id } = await validateParams(req, IdParam)
-        const dto = await validateBody(req, CommunityPostDto)
+        const { id } = await validateParams(req, IdParam);
+        const dto = await validateBody(req, CommunityPostDto);
 
-        const status = await communityPostService().create(id, dto)
-        socketServer.sendAircraftStatusToSubscribers(id, status)
+        const post = await communityPostService.create(id, dto);
+        socketServer.sendCommunityPostToSubscribers(id, post);
 
-        res.status(201).send(status)
+        res.status(201).send(post);
     }
-
 }
+

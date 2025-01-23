@@ -53,19 +53,47 @@ function processStatus(status: AircraftStatus) {
   statuses.value.set(status.aircraftId, status)
 }
 
+
+
+
+const notifications = ref<Array<{author: string, message: string}>>([]);
+
+function handleNewPost(post: any) {
+  notifications.value.unshift({
+    author: post.author,
+    message: post.message
+  });
+}
+
 onMounted(async () => {
   await fetchUserCommunities();
   await fetchAllCommunities();
-  await fetchData()
-  await statusService.init()
+  await fetchData();
+  await statusService.init();
+
+  // Subscribe to aircraft updates
   aircrafts.value.forEach(aircraft => {
     statusService.subscribeToAircraft(aircraft._id, processStatus)
-  })
+  });
+
+  // Subscribe to community updates
+  userCommunities.value.forEach(community => {
+    statusService.subscribeToCommunity(community._id, handleNewPost);
+  });
 })
 </script>
 
 <template>
   <main>
+    <<div class="notifications" v-if="notifications.length > 0">
+    <h2>New Posts</h2>
+    <div v-for="(notification, index) in notifications"
+         :key="index"
+         class="notification">
+      <strong>{{ notification.author }}</strong>: {{ notification.message }}
+    </div>
+  </div>
+
     <div class="community-list">
       <CommunityList :userCommunities="userCommunities" :otherCommunities="otherCommunities" />
     </div>
@@ -84,3 +112,21 @@ onMounted(async () => {
     <button @click="statusService.send('Hi, backend!')">Send test message</button>
   </main>
 </template>
+
+<style scoped>
+.notifications {
+  max-width: 600px;
+  margin: 20px auto;
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 8px;
+}
+
+.notification {
+  padding: 10px;
+  margin: 5px 0;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+</style>
