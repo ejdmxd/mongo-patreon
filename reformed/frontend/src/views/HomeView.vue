@@ -11,7 +11,6 @@ import {socketStore} from "@/composables/socketStore.ts";
 
 const aircrafts = ref<Array<Aircraft>>([])
 const statuses = ref<Map<string, AircraftStatus>>(new Map())
-const statusService = useStatusService()
 
 async function fetchData() {
   const response = await auth.authorizedRequest(config.backendUrl + "/aircrafts")
@@ -73,34 +72,26 @@ onMounted(async () => {
   await fetchData();
   await socketStore.init()
 
-  // Subscribe to aircraft updates
   aircrafts.value.forEach(aircraft => {
-    statusService.subscribeToAircraft(aircraft._id, processStatus)
+    socketStore.getService().subscribeToAircraft(aircraft._id, processStatus)
   });
 
-  // Subscribe to community updates
   userCommunities.value.forEach(community => {
-    statusService.subscribeToCommunity(community._id, handleNewPost);
-  });
-
-  console.log('User Communities:', userCommunities.value);
-  userCommunities.value.forEach(community => {
-    console.log('Subscribing to community:', community._id);
-    statusService.subscribeToCommunity(community._id, handleNewPost);
+    socketStore.subscribeToCommunity(community._id);
   });
 })
 </script>
 
 <template>
   <main>
-    <<div class="notifications" v-if="notifications.length > 0">
-    <h2>New Posts</h2>
-    <div v-for="(notification, index) in notifications"
-         :key="index"
-         class="notification">
-      <strong>{{ notification.author }}</strong>: {{ notification.message }}
+    <div class="notifications" v-if="socketStore.notifications.value.length > 0">
+      <h2>New Posts</h2>
+      <div v-for="(notification, index) in socketStore.notifications.value"
+           :key="index"
+           class="notification">
+        <strong>{{ notification.author }}</strong>: {{ notification.message }}
+      </div>
     </div>
-  </div>
 
     <div class="community-list">
       <CommunityList :userCommunities="userCommunities" :otherCommunities="otherCommunities" />
@@ -117,7 +108,7 @@ onMounted(async () => {
       </p>
     </div>
     <hr/>
-    <button @click="statusService.send('Hi, backend!')">Send test message</button>
+    <button @click=" socketStore.getService().send('Hi, backend!')">Send test message</button>
   </main>
 </template>
 
