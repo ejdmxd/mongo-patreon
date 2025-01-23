@@ -26,6 +26,17 @@ const otherCommunities = computed(() => {
   return allCommunities.value.filter((community: any) => !userCommunityIds.has(community._id));
 });
 
+const uniqueNotifications = computed(() => {
+  const seen = new Set();
+  return socketStore.notifications.value.filter(notification => {
+    const key = `${notification.author}-${notification.message}`;
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+});
 
 async function fetchUserCommunities() {
   try {
@@ -75,9 +86,9 @@ onMounted(async () => {
 
 <template>
   <main>
-    <div class="notifications" v-if="socketStore.notifications.value.length > 0">
+    <div class="notifications" v-if="uniqueNotifications.length > 0">
       <h2>New Posts</h2>
-      <div v-for="(notification, index) in socketStore.notifications.value"
+      <div v-for="(notification, index) in uniqueNotifications"
            :key="index"
            class="notification">
         <strong>{{ notification.author }}</strong>: {{ notification.message }}
