@@ -1,56 +1,51 @@
-import {beforeEach, describe, expect, it} from "vitest";
+import { describe, it, beforeEach, expect } from "vitest";
 import request from "../request";
-import {User} from "../../src/persistence/models/user.model";
-import {Community} from "../../src/persistence/models/community.model";
+import { User } from "../../src/persistence/models/user.model";
 
-describe('User API', () => {
-    let testUser: any;
-    let testCommunity: any;
+describe("User API Integration Tests", () => {
+    let testUser;
 
     beforeEach(async () => {
         testUser = await User.create({
-            username: 'Test User',
-            email: 'test@test.cz',
-            password: 'zdravim',
-        });
-
-        testCommunity = await Community.create({
-            name: 'Test Community',
-            description: 'This is a test community.',
-            admins: [testUser._id],
-            price: 50,
+            name: "TestUser",
+            email: "test@example.com",
+            roles: []
         });
     });
-    describe('GET /users/:userId/subscriptions', () => {
-        it('returns 200 with a list of subscriptions for a valid user', async () => {
-            const res = await request.get(`/users/${testUser._id}/subscriptions`);
+
+    describe("GET /users/search", () => {
+        it("should return 200 and matching users when searching with valid query", async () => {
+            const res = await request.get("/users/search").query({ query: "Test" });
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
+            expect(res.body[0].name).toContain("Test");
         });
 
-        it('returns 404 if the user does not exist', async () => {
-            const res = await request.get(`/users/000000000000000000000000/subscriptions`);
-            expect(res.status).toBe(404);
+        it("should return empty array when no users match search query", async () => {
+            const res = await request.get("/users/search").query({ query: "NonExistent" });
+            expect(res.status).toBe(200);
+            expect(res.body).toEqual([]);
+        });
+
+        it("should return 400 when search query is missing", async () => {
+            const res = await request.get("/users/search");
+            expect(res.status).toBe(400);
         });
     });
 
-
-    describe('POST /users', () => {
-        it('returns 201 for valid data', async () => {
-            const res = await request.post('/users').send({
-                username: 'NewUser',
-                email: 'newuser@example.com',
-                password: 'securepassword',
-            });
-            expect(res.status).toBe(201);
-            expect(res.body.username).toBe('NewUser');
+    describe("GET /users", () => {
+        it("should return 200 and list of all users", async () => {
+            const res = await request.get("/users");
+            expect(res.status).toBe(200);
+            expect(Array.isArray(res.body)).toBe(true);
+            expect(res.body.length).toBeGreaterThan(0);
         });
+    });
 
-        it('returns 400 for missing required fields', async () => {
-            const res = await request.post('/users').send({
-                email: 'newuser@example.com',
-            });
-            expect(res.status).toBe(400);
+    describe("GET /users/me/reservations", () => {
+        it("should return 401 for unauthenticated request", async () => {
+            const res = await request.get("/users/me/reservations");
+            expect(res.status).toBe(401);
         });
     });
 });
