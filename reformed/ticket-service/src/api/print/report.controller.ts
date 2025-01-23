@@ -9,7 +9,7 @@ export const reportController = {
         try {
             reportService.print(reportData);
 
-            //await reportService.sendEmail(reportData.requestedByEmail, reportData);
+            reportService.sendEmail(reportData.requestedByEmail, reportData);
 
             callback(null, { success: true, message: "Report generated and sent successfully" });
         } catch (error) {

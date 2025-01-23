@@ -4,7 +4,12 @@ package group;
 
 message GroupReportRequest {
   string communityId = 1;
-  string requestedByEmail = 2;
+  string communityName = 2;
+  string description = 3;
+  int32 userCount = 4;
+  double monthlyRevenue = 5;
+  string currentDate = 6;
+  string requestedByEmail = 7;
 }
 
 message GroupReportResponse {

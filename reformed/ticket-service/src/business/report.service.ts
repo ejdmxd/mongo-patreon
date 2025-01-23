@@ -1,4 +1,4 @@
-//import nodemailer from "nodemailer";
+import nodemailer from "nodemailer";
 
 export const reportService = {
     print(data: any) {
@@ -8,15 +8,15 @@ export const reportService = {
         console.log("--- END PRINT ---");
         console.log("");
     },
-/*
+
     async sendEmail(email: string, data: any) {
         const transporter = nodemailer.createTransport({
-            host: "smtp.example.com",
+            host: "sandbox.smtp.mailtrap.io",
             port: 587,
             secure: false,
             auth: {
-                user: "your-email@example.com",
-                pass: "your-email-password",
+                user: "0f67916cbfec2b",
+                pass: "269a766fc7fb17",
             },
         });
 
@@ -46,5 +46,5 @@ export const reportService = {
         await transporter.sendMail(mailOptions);
     },
 
- */
+
 };
