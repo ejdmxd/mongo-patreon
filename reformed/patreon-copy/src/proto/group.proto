@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package group;
+
+message GroupReportRequest {
+  string communityId = 1;
+  string requestedByEmail = 2;
+}
+
+message GroupReportResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+service GroupService {
+  rpc GenerateGroupReport (GroupReportRequest) returns (GroupReportResponse);
+}
+
+

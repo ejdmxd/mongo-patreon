@@ -6,8 +6,3 @@ export const homepageController = {
     }
 }
 
-export const homepageController = {
-    homepage(req: express.Request, res: express.Response) {
-        res.sendStatus(200)
-    }
-}

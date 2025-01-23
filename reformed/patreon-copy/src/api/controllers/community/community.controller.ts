@@ -9,6 +9,7 @@ import {Subscription, SubscriptionStatus} from "../../../persistence/models/subs
 import {ApiError} from "../../../types/api.error";
 import {userService} from "../../../business/user.service";
 import {User} from "../../../persistence/models/user.model";
+import { reportService} from "../../../business/report.service";
 
 export class CommunityController {
     async getAll(req: Request, res: Response) {
@@ -25,6 +26,23 @@ export class CommunityController {
         }
 
         res.status(200).send(community);
+    }
+
+    async generateGroupReport(req: Request, res: Response) {
+        const { communityId } = req.params;
+        const { email } = req.body;
+
+        if (!communityId || !email) {
+            throw new ApiError('not found', 'Community ID and email are required', 400);
+        }
+
+        try {
+            const response = await reportService.generateGroupReport(communityId, email);
+            res.status(200).send(response);
+        } catch (error) {
+            console.error("Error generating group report:", error);
+            res.status(500).send({ message: "Failed to generate group report" });
+        }
     }
 
     async addPost(req: Request, res: Response) {

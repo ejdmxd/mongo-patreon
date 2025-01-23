@@ -60,6 +60,7 @@ server.put('/communities/:id/admins', [auth.authenticate()], communityController
 server.put('/communities/:id/details', [auth.authenticate()], communityController.updateGroupDetails);
 server.delete('/communities/:id', [auth.authenticate()], communityController.deleteGroup);
 server.delete('/communities/:id/posts', [auth.authenticate()], communityController.deletePost);
+server.post("/communities/:communityId/report", [auth.authenticate()], communityController.generateGroupReport);
 
 
 

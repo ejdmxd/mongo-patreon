@@ -4,6 +4,8 @@ import PostForm from "@/components/PostForm.vue";
 import ModalUsers from "@/components/ModalUsers.vue";
 import ConfirmationDialog from "@/components/ConfirmationDialog.vue";
 import { useCommunity } from "@/composables/useCommunity";
+import config from "@/config";
+import {useRoute} from "vue-router";
 
 
 const {
@@ -33,6 +35,25 @@ const {
   updateGroupDetails,
   updateAdminStatus,
 } = useCommunity();
+
+
+const route = useRoute()
+
+async function generateGroupReport() {
+  try {
+    const response = await auth.authorizedRequest(
+        `${config.backendUrl}/communities/${route.params.id}/report`,
+        {
+          method: "POST",
+          data: { email: auth.getEmail() },
+        }
+    );
+    alert(response.message);
+  } catch (error) {
+    console.error("Error generating group report:", error);
+    alert("Failed to generate group report.");
+  }
+}
 
 const auth = useAuth();
 
@@ -76,6 +97,9 @@ const auth = useAuth();
         </form>
         <button @click="showDeleteGroupDialog = true" class="delete-group-button">
           Delete Group
+        </button>
+        <button v-if="isAdmin" @click="generateGroupReport" class="generate-report-button">
+          Generate Group Report
         </button>
       </div>
 

@@ -32,7 +32,7 @@ export class FlightController {
         }
 
         await flightService.createReservation(flight, user, dto)
-        await printingService.print(flight, dto)
+        //await printingService.print(flight, dto)
 
         res.status(201).send()
     }
