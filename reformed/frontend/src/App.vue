@@ -21,12 +21,16 @@ onMounted(async () => {
     <header>
       <nav class="navbar">
         <div class="nav-links">
-          <RouterLink to="/" class="nav-link">Home</RouterLink>
-          <RouterLink to="/about" class="nav-link">About</RouterLink>
-          <RouterLink to="/add-community" class="nav-link">Create Community</RouterLink>
+          <RouterLink v-if="auth.state.authenticated"
+                      to="/"
+                      class="nav-link">Home</RouterLink>
+          <RouterLink to="/about"
+                      class="nav-link">About</RouterLink>
+          <RouterLink v-if="auth.state.authenticated"
+                      to="/add-community"
+                      class="nav-link">Create Community</RouterLink>
         </div>
 
-        <!-- Centered Login Button -->
         <div class="login-container">
           <button
               v-if="!auth.state.authenticated"

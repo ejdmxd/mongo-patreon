@@ -14,29 +14,43 @@ const router = createRouter({
       path: "/",
       name: "home",
       component: HomeView,
+      meta: { requiresAuth: true }
     },
     {
       path: "/about",
       name: "about",
       component: () => import("../views/AboutView.vue"),
+      meta: { requiresAuth: false }
     },
     {
       path: "/login-callback",
       name: "login-callback",
       component: LoginCallbackView,
+      meta: { requiresAuth: false }
     },
     {
       path: "/communities/:id",
       name: "community-detail",
       component: CommunityDetailView,
       props: true,
+      meta: { requiresAuth: true }
     },
     {
       path: "/add-community",
       name: "add-community",
       component: AddCommunityView,
+      meta: { requiresAuth: true }
     },
   ],
+});
+
+router.beforeEach((to, from, next) => {
+  const auth = useAuth();
+  if (to.meta.requiresAuth && !auth.state.authenticated) {
+    next('/about');
+  } else {
+    next();
+  }
 });
 
 export default router;
